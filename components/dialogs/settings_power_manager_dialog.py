@@ -52,8 +52,6 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
         else:
             self.power_management_settings.disable_power_management()
 
-        # TODO - make sure some thread is running that looks for shutdown time
-
     def open_dialog(self):
         self.open = True
         self.switch.value = self.power_management_settings.is_enabled()
@@ -97,7 +95,7 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
         item["enabled"] = event.control.value
         self.power_management_settings.update_management_settings(item)
 
-    def handle_change(self, event):
+    def handle_change(self, _):
         self.selected_item["time"] = self.time_picker.value.strftime("%H:%M")
         self.power_management_settings.update_management_settings(
             self.selected_item
