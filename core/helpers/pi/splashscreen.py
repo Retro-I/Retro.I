@@ -1,4 +1,5 @@
 import os
+import subprocess
 
 from core.helpers.base.splashscreen import BaseSplashscreenHelper
 from helper.constants import Constants
@@ -15,7 +16,7 @@ class PiSplashscreenHelper(BaseSplashscreenHelper):
 
     def update_splashscreen(self, splashscreen="splash.png"):
         splashscreen_path = f"{Constants.splashscreen_path()}/{splashscreen}"
-        os.system(
+        subprocess.run(
             f"sh {Constants.pwd()}/scripts/update_system_splash.sh "
             f"{splashscreen_path}"
         )

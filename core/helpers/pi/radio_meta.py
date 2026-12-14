@@ -15,7 +15,7 @@ except ImportError:
 class PiRadioMetaHelper(BaseRadioMetaHelper):
     def get_song_info(self, url) -> str:
         try:
-            request = urllib2.Request(url, headers={"Icy-MetaData": 1})
+            request = urllib2.Request(url, headers={"Icy-MetaData": "1"})
             encoding = "utf-8"
             response = urllib2.urlopen(request)
             metaint = int(response.headers["icy-metaint"])

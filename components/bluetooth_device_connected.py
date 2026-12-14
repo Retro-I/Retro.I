@@ -69,8 +69,8 @@ class BluetoothDeviceConnected:
                         ]
                     ),
                     on_click=lambda e, name=device: self.on_device_click(name),
-                    on_long_press=lambda e, name=device: (
-                        self.on_device_long_click(name),
+                    on_long_press=lambda e, name=device: self.on_device_long_click(  # noqa: E501
+                        name
                     ),
                 )
             )

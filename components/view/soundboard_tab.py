@@ -1,3 +1,5 @@
+from typing import Any
+
 import flet as ft
 
 from components.dialogs.sound_delete_dialog import SoundDeleteDialog
@@ -29,7 +31,7 @@ class SoundboardTab(ft.Column):
                 run_spacing=50,
                 max_extent=150,
                 spacing=80,
-                padding=ft.padding.only(bottom=100),
+                padding=ft.Padding.only(bottom=100),
             )
         )
         self.reload()
@@ -46,7 +48,7 @@ class SoundboardTab(ft.Column):
         ]
 
     def reload(self):
-        controls = [ToastCard()]
+        controls: list[Any] = [ToastCard()]
 
         for i in range(len(self.sounds_helper.load_favorite_sounds())):
             sound = self.sounds_helper.load_favorite_sounds()[i]

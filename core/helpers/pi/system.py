@@ -1,5 +1,4 @@
 import glob
-import os
 import socket
 import subprocess
 import time
@@ -32,21 +31,21 @@ class PiSystemHelper(BaseSystemHelper):
         self.player.shutdown_sound()
         self.strip.disable()
         time.sleep(3)
-        os.system("sudo shutdown -h 0")
+        subprocess.run("sudo shutdown -h 0")
 
     def restart_system(self):
         self.player.shutdown_sound()
         self.strip.disable()
         time.sleep(3)
-        os.system("sudo reboot")
+        subprocess.run("sudo reboot")
 
     def stop_app(self):
         self.strip.disable()
-        os.system("sudo systemctl stop retroi")
+        subprocess.run("sudo systemctl stop retroi")
 
     def restart_app(self):
         self.strip.disable()
-        os.system("sudo systemctl restart retroi")
+        subprocess.run("sudo systemctl restart retroi")
 
     def change_revision(self, revision: str):
         self._update_process = subprocess.Popen(
@@ -97,16 +96,16 @@ class PiSystemHelper(BaseSystemHelper):
 
     def open_keyboard(self):
         self.close_keyboard()
-        os.system("squeekboard &")
+        subprocess.run("squeekboard &")
 
     def close_keyboard(self):
-        os.system("pkill squeekboard")
+        subprocess.run("pkill squeekboard")
 
-    def get_default_interface(self):
+    def get_default_interface(self) -> str | None:
         if netifaces.gateways()["default"] == {}:
             return None
 
-        return netifaces.gateways()["default"][netifaces.AF_INET][1]
+        return str(netifaces.gateways()["default"][netifaces.AF_INET][1])
 
     def is_connection_over_wifi(self) -> bool:
         return "wlan" in (self.get_default_interface() or "")
@@ -208,8 +207,8 @@ class PiSystemHelper(BaseSystemHelper):
                 )
 
         def try_hdmi_screens():
-            os.system(f"xrandr --output HDMI-0 --brightness {factor}")
-            os.system(f"xrandr --output HDMI-1 --brightness {factor}")
+            subprocess.run(f"xrandr --output HDMI-0 --brightness {factor}")
+            subprocess.run(f"xrandr --output HDMI-1 --brightness {factor}")
 
         try_dsi_screens()
         try_hdmi_screens()
