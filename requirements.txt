@@ -1,4 +1,4 @@
-flet==1.0.1
+flet==1.1.4
 RPi.GPIO==0.7.1
 lgpio==0.2.2.0
 rpi-rotary-encoder==0.2.0
