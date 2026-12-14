@@ -63,9 +63,7 @@ class Theme:
         PageState.page.update()
 
     def get_tabs(self):
-        tabs = []
-        tabs.append(self.radio_tab)
-        tabs.append(self.bluetooth_tab)
+        tabs: list = [self.radio_tab, self.bluetooth_tab]
 
         if self.party_mode_settings.is_party_mode():
             tabs.append(self.soundboard_tab)

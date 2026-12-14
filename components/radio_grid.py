@@ -51,7 +51,7 @@ class RadioGrid(ft.GridView):
     def reload(self):
         self.controls.clear()
         Constants.indicator_refs = []
-        favorite_station: object | None = self.stations.get_favorite_station()
+        favorite_station = self.stations.get_favorite_station()
 
         for i, station in enumerate(self.stations.load_radio_stations()):
             Constants.indicator_refs.append(ft.Ref[ft.Container]())
@@ -63,11 +63,11 @@ class RadioGrid(ft.GridView):
                         ft.Container(
                             alignment=ft.Alignment.CENTER,
                             bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST,
-                            on_click=lambda e, src=station, index=i: (
-                                self.change_radio_station(src, index),
+                            on_click=lambda e, src=station, index=i: self.change_radio_station(  # noqa: E501
+                                src, index
                             ),
-                            on_long_press=lambda e, src=station, index=i: (
-                                self.open_modify_station_dialog(src)
+                            on_long_press=lambda e, src=station, index=i: self.open_modify_station_dialog(  # noqa: E501
+                                src
                             ),
                             border_radius=10,
                             content=self.get_content(station),
@@ -75,11 +75,11 @@ class RadioGrid(ft.GridView):
                         ),
                         ft.Container(
                             alignment=ft.Alignment.TOP_RIGHT,
-                            on_click=lambda e, src=station, index=i: (
-                                self.change_radio_station(src, index),
+                            on_click=lambda e, src=station, index=i: self.change_radio_station(  # noqa: E501
+                                src, index
                             ),
-                            on_long_press=lambda e, src=station, index=i: (
-                                self.open_modify_station_dialog(src)
+                            on_long_press=lambda e, src=station, index=i: self.open_modify_station_dialog(  # noqa: E501
+                                src
                             ),
                             visible=(
                                 favorite_station is not None
