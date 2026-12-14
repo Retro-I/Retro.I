@@ -178,7 +178,7 @@ class SettingsUpdateDialog(ft.AlertDialog):
                 show_icon=True,
             )
         except Exception as e:
-            self.error_dialog.open_dialog(e, show_icon=True)
+            self.error_dialog.open_dialog(str(e), show_icon=True)
         self.download_dialog.close_dialog()
 
     def _get_current_revision(self):

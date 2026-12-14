@@ -104,7 +104,7 @@ class PiAudioHelper(BaseAudioHelper):
 
         return sinks
 
-    def get_current_audio_sink(self) -> dict:
+    def get_current_audio_sink(self) -> dict | None:
         result = subprocess.run(
             ["wpctl", "status"], capture_output=True, text=True, check=True
         )

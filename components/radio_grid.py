@@ -79,7 +79,7 @@ class RadioGrid(ft.GridView):
                                 self.change_radio_station(src, index),
                             ),
                             on_long_press=lambda e, src=station, index=i: (
-                                self.open_modify_station_dialog(src, index)
+                                self.open_modify_station_dialog(src)
                             ),
                             visible=(
                                 favorite_station is not None

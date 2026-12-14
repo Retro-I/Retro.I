@@ -101,11 +101,11 @@ class PiSystemHelper(BaseSystemHelper):
     def close_keyboard(self):
         subprocess.run("pkill squeekboard")
 
-    def get_default_interface(self):
+    def get_default_interface(self) -> str | None:
         if netifaces.gateways()["default"] == {}:
             return None
 
-        return netifaces.gateways()["default"][netifaces.AF_INET][1]
+        return str(netifaces.gateways()["default"][netifaces.AF_INET][1])
 
     def is_connection_over_wifi(self) -> bool:
         return "wlan" in (self.get_default_interface() or "")

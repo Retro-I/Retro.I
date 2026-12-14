@@ -7,7 +7,7 @@ class DownloadDialog(ft.AlertDialog):
     text = ft.TextSpan(
         "", style=ft.TextStyle(weight=ft.FontWeight.BOLD, size=16)
     )
-    info = ft.Text()
+    info = ft.TextSpan()
 
     def __init__(self):
         super().__init__()

@@ -17,7 +17,7 @@ class BaseAudioHelper:
     def get_audio_sinks(self) -> list[dict]:
         raise NotImplementedError
 
-    def get_current_audio_sink(self) -> dict:
+    def get_current_audio_sink(self) -> dict | None:
         raise NotImplementedError
 
     def set_audio_output(self, sink_id: str):
