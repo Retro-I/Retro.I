@@ -55,28 +55,28 @@ class TestSystemHelper(unittest.TestCase):
         actual = self.system_helper.get_hostname()
         self.assertEqual(actual, "hostname")
 
-    @mock.patch("os.system")
+    @mock.patch("subprocess.run")
     @mock.patch("time.sleep")
     def test_shutdown_system(self, mock_sleep, mock_os_system_call):
         self.system_helper.shutdown_system()
         mock_sleep.assert_called_once_with(3)
         mock_os_system_call.assert_called_once_with("sudo shutdown -h 0")
 
-    @mock.patch("os.system")
+    @mock.patch("subprocess.run")
     @mock.patch("time.sleep")
     def test_restart_system(self, mock_sleep, mock_os_system_call):
         self.system_helper.restart_system()
         mock_sleep.assert_called_once_with(3)
         mock_os_system_call.assert_called_once_with("sudo reboot")
 
-    @mock.patch("os.system")
+    @mock.patch("subprocess.run")
     def test_stop_app(self, mock_os_system_call):
         self.system_helper.stop_app()
         mock_os_system_call.assert_called_once_with(
             "sudo systemctl stop retroi"
         )
 
-    @mock.patch("os.system")
+    @mock.patch("subprocess.run")
     def test_restart_app(self, mock_os_system_call):
         self.system_helper.restart_app()
         mock_os_system_call.assert_called_once_with(
@@ -96,7 +96,7 @@ class TestSystemHelper(unittest.TestCase):
         expected = "https://test.test.de/image.png"
         self.assertEqual(actual, expected)
 
-    @mock.patch("os.system")
+    @mock.patch("subprocess.run")
     def test_change_curr_brightness(self, os_system_patch):
         with self.subTest("with int"):
             self.system_helper.change_screen_brightness(50)

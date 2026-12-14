@@ -1,4 +1,3 @@
-import os
 import re
 import subprocess
 
@@ -26,7 +25,7 @@ class PiBluetoothHelper(BaseBluetoothHelper):
         return self.discovery_on
 
     def turn_on(self):
-        os.system("rfkill unblock 0")
+        subprocess.run("rfkill unblock 0")
 
     def turn_off(self):
         subprocess.run(["rfkill", "block", "0"], stdout=subprocess.DEVNULL)
@@ -38,11 +37,11 @@ class PiBluetoothHelper(BaseBluetoothHelper):
         return "RUNNING" in status
 
     def bluetooth_discovery_on(self):
-        os.system("bluetoothctl discoverable on")
+        subprocess.run("bluetoothctl discoverable on")
         self.discovery_on = True
 
     def bluetooth_discovery_off(self):
-        os.system("bluetoothctl discoverable off")
+        subprocess.run("bluetoothctl discoverable off")
         self.discovery_on = False
 
     def get_bluetooth_display_name(self) -> str:
@@ -58,7 +57,7 @@ class PiBluetoothHelper(BaseBluetoothHelper):
 
     def change_bluetooth_display_name(self, name):
         self.turn_off()
-        os.system(f'bluetoothctl system-alias "{name}"')
+        subprocess.run(f'bluetoothctl system-alias "{name}"')
         self.turn_on()
 
     def connect(self, mac_address):

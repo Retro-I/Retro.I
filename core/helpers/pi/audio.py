@@ -25,6 +25,7 @@ class PiAudioHelper(BaseAudioHelper):
     toast_playing = False
 
     def __init__(self):
+        self.toast = None
         home_dir = os.environ.get("HOME")
         self.mixers_path = f"{home_dir}/mixers.txt"
 
@@ -133,7 +134,7 @@ class PiAudioHelper(BaseAudioHelper):
         return None
 
     def set_audio_output(self, sink_id: str):
-        os.system(f"wpctl set-default {sink_id}")
+        subprocess.run(f"wpctl set-default {sink_id}")
 
     def play_toast(self):
         toast_src = self.sounds_helper.get_random_toast()
