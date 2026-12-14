@@ -1,4 +1,3 @@
-import os
 import re
 import subprocess
 
@@ -34,7 +33,11 @@ class PiWifiHelper(BaseWifiHelper):
         return ip != ""
 
     def get_networks(self):
-        networks = os.popen("sudo iwlist wlan0 scanning | grep ESSID").read()
+        networks = subprocess.run(
+            "sudo iwlist wlan0 scanning | grep ESSID",
+            stdout=subprocess.PIPE,
+            text=True,
+        ).stdout
         networkslist = re.findall(r'"(.+?)"', networks)
         return list(dict.fromkeys(networkslist))
 
