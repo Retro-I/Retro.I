@@ -20,5 +20,5 @@ appdirs==1.4.4
 psutil==7.2.2
 jsonschema==4.26.0
 jsonschema-default==1.8.1
-qrcode==8.2
+qrcode==8.3.1
 flet-contrib==2024.12.3
