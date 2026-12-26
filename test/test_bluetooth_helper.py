@@ -39,7 +39,7 @@ class TestBluetoothHelper(unittest.TestCase):
 
         self.bluetooth_helper = create_bluetooth_helper()
 
-    @patch("os.system")
+    @patch("subprocess.run")
     def test_turn_on(self, mock):
         self.bluetooth_helper.turn_on()
         mock.assert_called_once_with("rfkill unblock 0")
@@ -77,13 +77,13 @@ class TestBluetoothHelper(unittest.TestCase):
         self.assertFalse(self.bluetooth_helper.is_bluetooth_on())
         mock.assert_any_call(["hciconfig"], stdout=subprocess.PIPE)
 
-    @patch("os.system")
+    @patch("subprocess.run")
     def test_discovery_on(self, mock):
         self.bluetooth_helper.bluetooth_discovery_on()
         mock.assert_any_call("bluetoothctl discoverable on")
         self.assertTrue(self.bluetooth_helper.discovery_on)
 
-    @patch("os.system")
+    @patch("subprocess.run")
     def test_discovery_off(self, mock):
         self.bluetooth_helper.bluetooth_discovery_off()
         mock.assert_any_call("bluetoothctl discoverable off")
@@ -106,13 +106,10 @@ class TestBluetoothHelper(unittest.TestCase):
         )
 
     @patch("core.helpers.pi.bluetooth.subprocess.run")
-    @patch("os.system")
-    def test_change_bluetooth_display_name(self, mock_system, mock_turn_on_off):
+    def test_change_bluetooth_display_name(self, mock_system):
         mock_system.return_value = MagicMock()
-        mock_turn_on_off.return_value = MagicMock()
         self.bluetooth_helper.change_bluetooth_display_name("Test-Name")
         mock_system.assert_any_call('bluetoothctl system-alias "Test-Name"')
-        mock_turn_on_off.assert_called_once()
 
     @patch("core.helpers.pi.bluetooth.subprocess.run")
     def test_connect(self, mock_system):

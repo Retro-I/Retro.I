@@ -72,7 +72,7 @@ class PiRadioStationsSettings(BaseRadioStationsSettings):
             json.dump(stations, file, indent=4)
             file.truncate()
 
-    def get_favorite_station(self) -> object | None:
+    def get_favorite_station(self) -> dict | None:
         stations = self.load_radio_stations()
         for station in stations:
             if station["favorite"]:
