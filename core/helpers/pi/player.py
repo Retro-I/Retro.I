@@ -24,6 +24,11 @@ class PiPlayerHelper(BasePlayerHelper):
     def pause(self):
         PiPlayerHelper.player.stop()
 
+    def wait_for_playback(self, timeout=None):
+        PiPlayerHelper.player.wait_for_playback(
+            timeout=timeout, catch_errors=False
+        )
+
     def _play_sound(self, src):
         PiPlayerHelper.current_sound = src
         self.play()

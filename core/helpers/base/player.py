@@ -8,6 +8,9 @@ class BasePlayerHelper:
     def pause(self):
         raise NotImplementedError
 
+    def wait_for_playback(self, timeout=None):
+        raise NotImplementedError
+
     def _play_sound(self, src):
         raise NotImplementedError
 

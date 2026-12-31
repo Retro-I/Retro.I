@@ -42,6 +42,7 @@ _runtime_lock = threading.Lock()
 _runtime_started = False
 _controls_started = False
 _runtime_strip = None
+_startup_sound_finished = threading.Event()
 
 wifi_helper = create_wifi_helper()
 bluetooth_helper = create_bluetooth_helper()
@@ -105,7 +106,17 @@ def start_controls_once():
     with _runtime_lock:
         if _controls_started:
             return
-        player.startup_sound()
+
+        def play_startup_sound():
+            try:
+                player.startup_sound()
+                player.wait_for_playback(timeout=30)
+            except Exception:
+                logger.exception("Startup-Sound konnte nicht vollständig abgespielt werden")
+            finally:
+                _startup_sound_finished.set()
+
+        threading.Thread(target=play_startup_sound, daemon=True).start()
         audio_effects.start()
         RotaryVolume()
         RotaryBass()
@@ -170,16 +181,29 @@ def _build_application(page: ft.Page, session):
     session["thread"] = process
     process.start()
 
+    favorite_station = stations_helper.get_favorite_station()
     if (
         audio_helper.is_default_station_autoplay_enabled()
-        and stations_helper.get_favorite_station() is not None
+        and favorite_station is not None
     ):
-        theme.radio_tab.radio_grid.change_radio_station(
-            station=stations_helper.get_favorite_station(),
-            index=stations_helper.load_radio_stations().index(
-                stations_helper.get_favorite_station()
-            ),
+        favorite_index = stations_helper.load_radio_stations().index(
+            favorite_station
         )
+
+        def start_favorite_station_after_startup_sound():
+            if not _startup_sound_finished.wait(timeout=30):
+                logger.warning(
+                    "Startup-Sound dauerte zu lange; Favoritensender startet trotzdem"
+                )
+            theme.radio_tab.radio_grid.change_radio_station(
+                station=favorite_station,
+                index=favorite_index,
+            )
+
+        threading.Thread(
+            target=start_favorite_station_after_startup_sound,
+            daemon=True,
+        ).start()
 
 
 def main(page: ft.Page):
