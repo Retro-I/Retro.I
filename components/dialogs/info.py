@@ -19,6 +19,15 @@ class Info(ft.ListView):
     dns_pri_text = ft.TextSpan("")
     dns_sec_text = ft.TextSpan("")
 
+    @staticmethod
+    def _info_text(spans):
+        return ft.Text(
+            spans=spans,
+            size=16,
+            max_lines=2,
+            overflow=ft.TextOverflow.ELLIPSIS,
+        )
+
     def __init__(self):
         super().__init__()
 
@@ -28,55 +37,31 @@ class Info(ft.ListView):
         self.expand = True
         self.controls = [
             ft.Text("System", weight=ft.FontWeight.BOLD, size=28),
-            ft.Text(
-                spans=[ft.TextSpan("Version: "), self.version_text],
-                size=20,
-            ),
-            ft.Text(
-                spans=[
+            self._info_text([ft.TextSpan("Version: "), self.version_text]),
+            self._info_text(
+                [
                     ft.TextSpan("Datum: "),
                     ft.TextSpan(self.system_helper.get_curr_date()),
-                ],
-                size=20,
+                ]
             ),
-            ft.Text(
-                spans=[ft.TextSpan("CPU-Temperatur: "), self.cpu_temp_text],
-                size=20,
-            ),
-            ft.Text(
-                spans=[
+            self._info_text([ft.TextSpan("CPU-Temperatur: "), self.cpu_temp_text]),
+            self._info_text(
+                [
                     ft.TextSpan("Downloadrate: "),
                     self.download_rate_text,
                     ft.TextSpan(" kB/s"),
-                ],
-                size=20,
+                ]
             ),
             ft.Divider(),
             ft.Text("IP-Config", weight=ft.FontWeight.BOLD, size=28),
-            ft.Text(spans=[ft.TextSpan("SSID: "), self.ssid_text], size=20),
-            ft.Text(spans=[ft.TextSpan("IP-Adresse: "), self.ip_text], size=20),
-            ft.Text(
-                spans=[ft.TextSpan("Hostname: "), self.hostname_text],
-                size=20,
-            ),
-            ft.Text(
-                spans=[ft.TextSpan("Subnetzmaske: "), self.subnetmask_text],
-                size=20,
-            ),
-            ft.Text(
-                spans=[ft.TextSpan("MAC-Adresse: "), self.mac_text], size=20
-            ),
-            ft.Text(
-                spans=[ft.TextSpan("Gateway: "), self.gateway_text], size=20
-            ),
-            ft.Text(
-                spans=[ft.TextSpan("DNS Primär: "), self.dns_pri_text],
-                size=20,
-            ),
-            ft.Text(
-                spans=[ft.TextSpan("DNS Sekundär: "), self.dns_sec_text],
-                size=20,
-            ),
+            self._info_text([ft.TextSpan("SSID: "), self.ssid_text]),
+            self._info_text([ft.TextSpan("IP-Adresse: "), self.ip_text]),
+            self._info_text([ft.TextSpan("Hostname: "), self.hostname_text]),
+            self._info_text([ft.TextSpan("Subnetzmaske: "), self.subnetmask_text]),
+            self._info_text([ft.TextSpan("MAC-Adresse: "), self.mac_text]),
+            self._info_text([ft.TextSpan("Gateway: "), self.gateway_text]),
+            self._info_text([ft.TextSpan("DNS Primär: "), self.dns_pri_text]),
+            self._info_text([ft.TextSpan("DNS Sekundär: "), self.dns_sec_text]),
         ]
 
     def set_system_info(self):
@@ -86,9 +71,7 @@ class Info(ft.ListView):
         self.cpu_temp_text.text = self.system_helper.get_cpu_temp()
         self.cpu_temp_text.update()
 
-        self.download_rate_text.text = round(
-            self.system_helper.get_download_rate(), 2
-        )
+        self.download_rate_text.text = round(self.system_helper.get_download_rate(), 2)
         self.download_rate_text.update()
 
         self.update_ip_config()

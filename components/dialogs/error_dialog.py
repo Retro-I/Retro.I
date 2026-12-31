@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_height, responsive_width
 
 
 class ErrorDialog(ft.AlertDialog):
@@ -9,10 +10,15 @@ class ErrorDialog(ft.AlertDialog):
         super().__init__()
 
         self.title = ft.Text("Ein Fehler ist aufgetreten!")
-        self.content = ft.Column(
-            [self.display_icon, self.text],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            tight=True,
+        self.content = ft.Container(
+            width=responsive_width(500, margin=56),
+            height=responsive_height(320, margin=112),
+            content=ft.Column(
+                [self.display_icon, self.text],
+                scroll=ft.ScrollMode.AUTO,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                tight=True,
+            ),
         )
         self.modal = True
         self.actions = [

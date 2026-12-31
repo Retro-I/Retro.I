@@ -36,7 +36,13 @@ class SplashscreenDialog(ft.AlertDialog):
         )
         self.actions = [
             self.btn_back,
-            ft.Row([self.loading_spinner, self.btn_apply], tight=True),
+            ft.Row(
+                [self.loading_spinner, self.btn_apply],
+                tight=True,
+                wrap=True,
+                spacing=8,
+                run_spacing=8,
+            ),
         ]
         self.actions_alignment = ft.MainAxisAlignment.SPACE_BETWEEN
 

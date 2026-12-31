@@ -1,14 +1,21 @@
 import flet as ft
+from helper.responsive import responsive_width
 
 
 class BluetoothDeviceEditDialog(ft.AlertDialog):
-    text = ft.Text("")
     on_remove = None
 
     def __init__(self):
         super().__init__()
 
-        self.title = self.text
+        self.title = ft.Text("Bluetooth-Gerät entfernen", max_lines=2)
+        self.text = ft.Text(
+            "",
+            width=responsive_width(400, margin=56),
+            max_lines=3,
+            overflow=ft.TextOverflow.ELLIPSIS,
+        )
+        self.content = self.text
         self.actions = [
             ft.FilledButton(
                 "Entfernen", on_click=lambda e: self.remove_device()

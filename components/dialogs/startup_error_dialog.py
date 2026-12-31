@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_height, responsive_width
 
 from core.factories.settings_factories import create_startup_error_settings
 
@@ -12,7 +13,11 @@ class StartupErrorDialog(ft.AlertDialog):
         self.startup_error_settings = create_startup_error_settings()
 
         self.title = ft.Text("Fehler beim Herunterladen des letzten Updates")
-        self.content = self.text
+        self.content = ft.Container(
+            width=responsive_width(500, margin=56),
+            height=responsive_height(320, margin=112),
+            content=ft.Column([self.text], scroll=ft.ScrollMode.AUTO),
+        )
         self.modal = True
         self.actions = [
             ft.FilledButton("Ok", on_click=lambda e: self.close_dialog())

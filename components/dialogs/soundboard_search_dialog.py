@@ -117,6 +117,8 @@ class SoundboardSearchDialog(ft.AlertDialog):
                                     weight=ft.FontWeight.BOLD,
                                     size=20,
                                     expand=True,
+                                    max_lines=2,
+                                    overflow=ft.TextOverflow.ELLIPSIS,
                                 ),
                             ]
                         ),

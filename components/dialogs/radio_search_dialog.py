@@ -109,8 +109,17 @@ class RadioSearchDialog(ft.AlertDialog):
                         ft.Column(
                             expand=True,
                             controls=[
-                                ft.Text(el["name"], weight=ft.FontWeight.BOLD),
-                                ft.Text(el["src"]),
+                                                ft.Text(
+                                                    el["name"],
+                                                    weight=ft.FontWeight.BOLD,
+                                                    max_lines=2,
+                                                    overflow=ft.TextOverflow.ELLIPSIS,
+                                                ),
+                                                ft.Text(
+                                                    el["src"],
+                                                    max_lines=1,
+                                                    overflow=ft.TextOverflow.ELLIPSIS,
+                                                ),
                             ],
                         ),
                     ]

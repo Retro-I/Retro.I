@@ -76,6 +76,8 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
                     ),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                wrap=True,
+                run_spacing=4,
             )
             for item in self.power_management_settings.get_management_settings()
         ]

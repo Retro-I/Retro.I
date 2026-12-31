@@ -2,6 +2,7 @@ import threading
 import time
 
 import flet as ft
+from helper.responsive import responsive_height, responsive_width
 
 from core.factories.helper_factories import create_logs_helper
 
@@ -27,7 +28,8 @@ class SettingsLogsDialog(ft.AlertDialog):
         self.title = ft.Text("Logs")
         self.on_dismiss = lambda e: self.close_dialog()
         self.content = ft.Container(
-            expand=True,
+            width=responsive_width(600, margin=56),
+            height=responsive_height(480, margin=112),
             content=self.logs_text_field,
         )
         self.actions = [

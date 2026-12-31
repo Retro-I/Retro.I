@@ -42,7 +42,7 @@ class WifiDialog(ft.AlertDialog):
                     "Verfügbare Netzwerke:", size=20, weight=ft.FontWeight.BOLD
                 ),
                 ft.Column(
-                    width=responsive_width(500),
+                    width=responsive_width(500, margin=56),
                     expand=True,
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -84,7 +84,19 @@ class WifiDialog(ft.AlertDialog):
             ico = ft.Icon(ft.Icons.DONE, size=28, visible=False)
             btn = ft.TextButton(
                 content=ft.Container(
-                    content=ft.Row(controls=[ico, ft.Text(n, size=16)])
+                    content=ft.Row(
+                        controls=[
+                            ico,
+                            ft.Text(
+                                n,
+                                size=16,
+                                expand=True,
+                                max_lines=2,
+                                overflow=ft.TextOverflow.ELLIPSIS,
+                            ),
+                        ],
+                        width=responsive_width(450, margin=72),
+                    )
                 ),
                 on_click=lambda e, name=n: self.connection_dialog.open_dialog(
                     name
