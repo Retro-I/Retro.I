@@ -167,6 +167,45 @@ enter_admin_password() {
   unset pw_input
 }
 
+configure_app_mode() {
+  while true; do
+    echo "Welche Bedienoberfläche soll gestartet werden?"
+    echo "  [D] Desktop-App am Raspberry-Pi-Display"
+    echo "  [W] Web-App im lokalen Netzwerk"
+    read -r -p "Auswahl [D/W]: " mode_input
+
+    case "$mode_input" in
+      d|D|"")
+        APP_MODE="desktop"
+        break
+        ;;
+      w|W)
+        APP_MODE="web"
+        while true; do
+          read -r -p "Lokaler mDNS-Name ohne .local [retroi]: " hostname_input
+          APP_HOSTNAME="${hostname_input:-retroi}"
+          APP_HOSTNAME="${APP_HOSTNAME,,}"
+          if [[ "$APP_HOSTNAME" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+            break
+          fi
+          echo "Ungültiger Name. Erlaubt sind Buchstaben, Ziffern und interne Bindestriche (max. 63 Zeichen)."
+        done
+        break
+        ;;
+      *)
+        echo 'Bitte "D" oder "W" eingeben.'
+        ;;
+    esac
+  done
+}
+
+setup_mdns() {
+  echo "Richte den lokalen Namen ${APP_HOSTNAME}.local ein..."
+  sudo hostnamectl set-hostname "$APP_HOSTNAME" || return 1
+  sudo apt-get install -y avahi-daemon || return 1
+  sudo systemctl enable --now avahi-daemon || return 1
+}
+
 enter_led_length() {
   settings_file="$SETTINGS_PATH/strip-settings.json"
 
@@ -241,6 +280,7 @@ apply_audio_group() {
 
 create_systemd_service() {
   systemd_path="/etc/systemd/system/retroi.service"
+  web_systemd_path="/etc/systemd/system/retroi-web.service"
   systemd_failure_path="/etc/systemd/system/retroi-failure@.service"
 
   user_id=$(id -u)
@@ -280,18 +320,66 @@ Type=oneshot
 ExecStart=/bin/bash -c '$RETROI_DIR/scripts/update_project.sh main'
 EOF
 
+  sudo tee "$web_systemd_path" > /dev/null <<EOF
+[Unit]
+Description=Retro.I LAN Web App
+After=network-online.target avahi-daemon.service
+Wants=network-online.target avahi-daemon.service
+RequiresMountsFor=$RETROI_DIR
+
+[Service]
+Type=simple
+User=$username
+Group=$username
+WorkingDirectory=$RETROI_DIR
+Environment=HOME=/home/$username
+Environment=XDG_RUNTIME_DIR=/run/user/$user_id
+Environment=PULSE_SERVER=unix:/run/user/$user_id/pulse/native
+Environment=APP_PLATFORM=PI
+Environment=PYTHONUNBUFFERED=1
+Environment=RETROI_WEB_PORT=80
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+ExecStart=/usr/bin/bash $RETROI_DIR/scripts/start_web.sh
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
   # Verify creation
   if ! grep -q -- "^\[Service\]" "$systemd_path"; then
     echo "Systemd file could not be created correctly!" >&2
     return 1
   fi
 
-    if ! grep -q -- "^\[Service\]" "$systemd_failure_path"; then
-      echo "Failure-Systemd file could not be created correctly!" >&2
-      return 1
-    fi
+  if ! grep -q -- "^\[Service\]" "$systemd_failure_path"; then
+    echo "Failure-Systemd file could not be created correctly!" >&2
+    return 1
+  fi
 
-  sudo systemctl enable retroi.service
+  if ! grep -q -- "^\[Service\]" "$web_systemd_path"; then
+    echo "Web-Systemd-Datei konnte nicht korrekt erstellt werden!" >&2
+    return 1
+  fi
+
+  sudo systemctl daemon-reload
+  if [ "$APP_MODE" = "web" ]; then
+    sudo systemctl disable --now retroi.service >/dev/null 2>&1 || true
+    sudo systemctl enable --now retroi-web.service
+  else
+    sudo systemctl disable --now retroi-web.service >/dev/null 2>&1 || true
+    sudo systemctl enable --now retroi.service
+  fi
+
+  sudoers_path="/etc/sudoers.d/retroi-app-control"
+  sudo tee "$sudoers_path" > /dev/null <<EOF
+$username ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block stop retroi, /usr/bin/systemctl --no-block stop retroi-web, /usr/bin/systemctl --no-block restart retroi, /usr/bin/systemctl --no-block restart retroi-web
+EOF
+  sudo chmod 440 "$sudoers_path"
+  sudo visudo -c -f "$sudoers_path" >/dev/null
 }
 
 hide_taskbar() {
@@ -479,6 +567,13 @@ export $(grep '^RETROI_DIR=' "/etc/environment" | xargs)
 run_step "JQ installieren" install_jq
 copy_settings_files
 enter_admin_password
+configure_app_mode || exit 1
+if [ "$APP_MODE" = "web" ]; then
+  run_step "Richte retroi.local (mDNS/Avahi) ein" setup_mdns
+  if [ "$STATUS" -ne 0 ]; then
+    exit 1
+  fi
+fi
 enter_led_length
 enter_enable_scrollbar
 run_step "Entferne Splashscreen" remove_splashscreen

@@ -31,6 +31,24 @@ Viel Spaß beim Stöbern ;)
 Für das Setup existiert eine eigene [Doku-Seite](https://docs.retroi.de/setup/). \
 Hier kann alles nötige und Wissenswerte rund um das Aufsetzen der Software nachgelesen werden.
 
+### Web-App im lokalen Netzwerk
+Die Flet-Oberfläche kann alternativ im Browser gestartet werden. Der Webdienst verwendet
+Flet `0.28.3` und lauscht standardmäßig auf Port `80`. Während `setup.sh` kann zwischen
+Desktop- und Web-App gewählt werden. Bei Webauswahl fragt das Setup nach einem lokalen
+Hostnamen (Standard: `retroi`), richtet Avahi/mDNS und den Webdienst ein und deaktiviert
+den Desktopdienst. Danach ist die Oberfläche unter `http://<hostname>.local` erreichbar
+(alternativ über `http://<IP-des-Raspberry-Pi>`). `.local` muss vom Client per mDNS
+aufgelöst werden.
+
+Der Webzugriff hat bewusst kein Passwort. Jeder im erreichbaren lokalen Netz kann die App
+bedienen und damit auch Gerätefunktionen auslösen. Daher nur in einem vertrauenswürdigen
+Netz betreiben, den Port nicht ins Internet weiterleiten. HTTP verschlüsselt die Verbindung
+nicht. Desktop- und Webdienst dürfen außerdem nicht gleichzeitig laufen, da sie dieselbe
+Audio- und GPIO-Hardware initialisieren.
+
+Fehlt der ALSA-Mixer `Master`, nutzt die App im Webdienst `wpctl` für Lautstärke und
+Stummschaltung. Die Web-Unit erhält dafür die Audio-Session-Umgebung des Pi-Users.
+
 ## Bedienung
 Auch für die Bedienung existiert eine [Doku-Seite](https://docs.retroi.de/user-manual/).
 Hier sind alle nötigen Infos für die Bedienung der Software nachzulesen.
