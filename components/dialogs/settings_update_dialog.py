@@ -1,5 +1,4 @@
 import flet as ft
-from helper.responsive import responsive_width
 
 from components.dialogs.download_dialog import DownloadDialog
 from components.dialogs.error_dialog import ErrorDialog
@@ -11,6 +10,7 @@ from core.factories.helper_factories import (
     create_system_helper,
 )
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsUpdateDialog(ft.AlertDialog):

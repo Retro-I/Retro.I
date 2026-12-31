@@ -1,6 +1,6 @@
-import flet as ft
-
 import os
+
+import flet as ft
 
 from components.dialogs.audio_effects_dialog import AudioEffectsDialog
 from components.dialogs.settings_shutdown_dialog import SettingsShutdownDialog

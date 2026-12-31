@@ -1,6 +1,5 @@
-import time
-
 import logging
+import time
 
 from components.view.bluetooth_tab import BluetoothTab
 from components.view.radio_tab import RadioTab
@@ -63,7 +62,8 @@ class Tabs:
                 self.radio_tab.get_song_info().reset()
             except Exception:
                 logger.exception(
-                    "Radio-Tab konnte beim Tabwechsel nicht zurückgesetzt werden"
+                    "Radio-Tab konnte beim Tabwechsel "
+                    "nicht zurückgesetzt werden"
                 )
 
             for tab in (
@@ -112,7 +112,8 @@ class Tabs:
             self.player.pause()
         except Exception:
             logger.exception(
-                "Radio konnte beim Wechsel zum Bluetooth-Tab nicht pausiert werden"
+                "Radio konnte beim Wechsel zum Bluetooth-Tab "
+                "nicht pausiert werden"
             )
 
         try:
@@ -124,7 +125,8 @@ class Tabs:
             self.taskbar.update()
         except Exception:
             logger.exception(
-                "Taskbar konnte beim Bluetooth-Wechsel nicht aktualisiert werden"
+                "Taskbar konnte beim Bluetooth-Wechsel "
+                "nicht aktualisiert werden"
             )
 
         self.bluetooth_tab.show()
@@ -134,7 +136,8 @@ class Tabs:
             self.radio_tab.get_song_info().reset()
         except Exception:
             logger.exception(
-                "Radioanzeige konnte beim Bluetooth-Wechsel nicht zurückgesetzt werden"
+                "Radioanzeige konnte beim Bluetooth-Wechsel "
+                "nicht zurückgesetzt werden"
             )
 
     def switch_soundboard_tab(self):

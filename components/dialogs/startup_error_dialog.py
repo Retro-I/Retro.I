@@ -1,7 +1,7 @@
 import flet as ft
-from helper.responsive import responsive_height, responsive_width
 
 from core.factories.settings_factories import create_startup_error_settings
+from helper.responsive import responsive_height, responsive_width
 
 
 class StartupErrorDialog(ft.AlertDialog):

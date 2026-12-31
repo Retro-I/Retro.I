@@ -1,6 +1,6 @@
+import logging
 import threading
 import time
-import logging
 
 import flet as ft
 
@@ -139,7 +139,8 @@ class BluetoothTab(ft.Column):
                 self.device_connected.reload_devices()
             except Exception:
                 logger.exception(
-                    "Gekoppelte Bluetooth-Geräte konnten nicht aktualisiert werden"
+                    "Gekoppelte Bluetooth-Geräte konnten "
+                    "nicht aktualisiert werden"
                 )
 
     def start_bluetooth_update_process(self):

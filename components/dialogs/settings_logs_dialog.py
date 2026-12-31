@@ -2,9 +2,9 @@ import threading
 import time
 
 import flet as ft
-from helper.responsive import responsive_height, responsive_width
 
 from core.factories.helper_factories import create_logs_helper
+from helper.responsive import responsive_height, responsive_width
 
 
 class SettingsLogsDialog(ft.AlertDialog):

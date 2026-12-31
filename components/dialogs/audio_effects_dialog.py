@@ -1,7 +1,6 @@
 import os
 
 import flet as ft
-from helper.responsive import is_mobile_width, responsive_width
 
 from core.app_state import AppState
 from core.factories.helper_factories import (
@@ -13,6 +12,7 @@ from core.factories.settings_factories import (
     create_treble_settings,
 )
 from helper.constants import Constants
+from helper.responsive import is_mobile_width, responsive_width
 
 
 class AudioEffectsDialog(ft.AlertDialog):

@@ -1,11 +1,11 @@
 from datetime import time
 
 import flet as ft
-from helper.responsive import responsive_height, responsive_width
 
 from core.factories.settings_factories import (
     create_power_management_settings,
 )
+from helper.responsive import responsive_height, responsive_width
 
 
 class SettingsPowerManagerDialog(ft.AlertDialog):

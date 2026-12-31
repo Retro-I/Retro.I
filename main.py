@@ -112,7 +112,9 @@ def start_controls_once():
                 player.startup_sound()
                 player.wait_for_playback(timeout=30)
             except Exception:
-                logger.exception("Startup-Sound konnte nicht vollständig abgespielt werden")
+                logger.exception(
+                    "Startup-Sound konnte nicht vollständig abgespielt werden"
+                )
             finally:
                 _startup_sound_finished.set()
 
@@ -193,7 +195,8 @@ def _build_application(page: ft.Page, session):
         def start_favorite_station_after_startup_sound():
             if not _startup_sound_finished.wait(timeout=30):
                 logger.warning(
-                    "Startup-Sound dauerte zu lange; Favoritensender startet trotzdem"
+                    "Startup-Sound dauerte zu lange; "
+                    "Favoritensender startet trotzdem"
                 )
             theme.radio_tab.radio_grid.change_radio_station(
                 station=favorite_station,

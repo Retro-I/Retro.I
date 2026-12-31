@@ -1,11 +1,11 @@
 import flet as ft
-from helper.responsive import responsive_width
 
 from components.dialogs.updates_restart_dialog import UpdatesRestartDialog
 from core.factories.settings_factories import (
     create_developer_mode_settings as developer_settings,
 )
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsDeveloperModeDialog(ft.AlertDialog):

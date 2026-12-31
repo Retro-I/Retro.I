@@ -2,7 +2,6 @@ import threading
 import time
 
 import flet as ft
-from helper.responsive import responsive_width
 
 from components.dialogs.credits import Credits
 from components.dialogs.documentation import Documentation
@@ -11,6 +10,7 @@ from components.scrollbar import with_scrollbar_space
 from core.factories.settings_factories import (
     create_developer_mode_settings as developer_settings,
 )
+from helper.responsive import responsive_width
 
 
 class SettingsInfoDialog(ft.AlertDialog):

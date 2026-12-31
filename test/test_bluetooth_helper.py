@@ -1,7 +1,7 @@
 import subprocess
 import sys
 import unittest
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 from helper.constants import Constants
 
@@ -100,7 +100,7 @@ class TestBluetoothHelper(unittest.TestCase):
 
         mock_start_agent.assert_called_once_with()
         self.assertEqual(
-            [call.args[0] for call in mock_run.call_args_list],
+            [command_call.args[0] for command_call in mock_run.call_args_list],
             [
                 ["bluetoothctl", "pairable", "on"],
                 ["bluetoothctl", "discoverable-timeout", "180"],
@@ -122,7 +122,7 @@ class TestBluetoothHelper(unittest.TestCase):
         self.bluetooth_helper.bluetooth_discovery_off()
 
         self.assertEqual(
-            [call.args[0] for call in mock_run.call_args_list],
+            [command_call.args[0] for command_call in mock_run.call_args_list],
             [
                 ["bluetoothctl", "pairable", "off"],
                 ["bluetoothctl", "discoverable", "off"],

@@ -1,8 +1,8 @@
 import flet as ft
-from helper.responsive import responsive_width
 
 from components.icon_btn import IconBtn
 from core.factories.helper_factories import create_system_helper
+from helper.responsive import responsive_width
 
 
 class UpdatesRestartDialog(ft.AlertDialog):

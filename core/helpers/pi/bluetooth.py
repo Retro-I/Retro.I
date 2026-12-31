@@ -145,15 +145,17 @@ class PiBluetoothHelper(BaseBluetoothHelper):
                 return
 
             @method()
-            def RequestConfirmation(self, device: "o", passkey: "u"):
+            def RequestConfirmation(
+                self, device: "o", passkey: "u"  # noqa: F821
+            ):
                 return
 
             @method()
-            def RequestAuthorization(self, device: "o"):
+            def RequestAuthorization(self, device: "o"):  # noqa: F821
                 return
 
             @method()
-            def AuthorizeService(self, device: "o", uuid: "s"):
+            def AuthorizeService(self, device: "o", uuid: "s"):  # noqa: F821
                 audio_services = {
                     "0000110a-0000-1000-8000-00805f9b34fb",
                     "0000110b-0000-1000-8000-00805f9b34fb",
@@ -170,22 +172,24 @@ class PiBluetoothHelper(BaseBluetoothHelper):
                     )
 
             @method()
-            def DisplayPinCode(self, device: "o", pincode: "s"):
+            def DisplayPinCode(self, device: "o", pincode: "s"):  # noqa: F821
                 return
 
             @method()
-            def DisplayPasskey(self, device: "o", passkey: "u", entered: "q"):
+            def DisplayPasskey(
+                self, device: "o", passkey: "u", entered: "q"  # noqa: F821
+            ):
                 return
 
             @method()
-            def RequestPinCode(self, device: "o") -> "s":
+            def RequestPinCode(self, device: "o") -> "s":  # noqa: F821
                 raise DBusError(
                     "org.bluez.Error.Rejected",
                     "PIN-Eingabe ist im Web-Pairing nicht verfügbar",
                 )
 
             @method()
-            def RequestPasskey(self, device: "o") -> "u":
+            def RequestPasskey(self, device: "o") -> "u":  # noqa: F821
                 raise DBusError(
                     "org.bluez.Error.Rejected",
                     "Passkey-Eingabe ist im Web-Pairing nicht verfügbar",

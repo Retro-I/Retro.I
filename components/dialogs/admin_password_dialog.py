@@ -1,11 +1,11 @@
 import flet as ft
-from helper.responsive import responsive_width
 
 from components.base_text_field import BaseTextField
 from core.factories.settings_factories import (
     create_admin_settings,
     create_party_mode_settings,
 )
+from helper.responsive import responsive_width
 
 
 class AdminPasswordDialog(ft.AlertDialog):

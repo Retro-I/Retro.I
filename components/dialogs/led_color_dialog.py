@@ -1,9 +1,9 @@
 import flet as ft
 from flet_contrib.color_picker.src.color_picker import ColorPicker
-from helper.responsive import responsive_width, responsive_height
 
 from core.factories.helper_factories import create_color_helper
 from core.factories.settings_factories import create_strip_settings
+from helper.responsive import responsive_height, responsive_width
 
 
 class LedTypeEnum:
