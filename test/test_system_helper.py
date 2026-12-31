@@ -69,18 +69,50 @@ class TestSystemHelper(unittest.TestCase):
         mock_sleep.assert_called_once_with(3)
         mock_os_system_call.assert_called_once_with("sudo reboot")
 
-    @mock.patch("os.system")
-    def test_stop_app(self, mock_os_system_call):
+    @mock.patch("subprocess.run")
+    def test_stop_app(self, mock_run):
         self.system_helper.stop_app()
-        mock_os_system_call.assert_called_once_with(
-            "sudo systemctl stop retroi"
+        mock_run.assert_called_once_with(
+            ["sudo", "systemctl", "--no-block", "stop", "retroi"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
         )
 
-    @mock.patch("os.system")
-    def test_restart_app(self, mock_os_system_call):
+    @mock.patch("subprocess.run")
+    def test_restart_app(self, mock_run):
         self.system_helper.restart_app()
-        mock_os_system_call.assert_called_once_with(
-            "sudo systemctl restart retroi"
+        mock_run.assert_called_once_with(
+            ["sudo", "systemctl", "--no-block", "restart", "retroi"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+
+    @mock.patch.dict(os.environ, {"RETROI_WEB_MODE": "1"})
+    @mock.patch("subprocess.run")
+    def test_stop_web_app(self, mock_run):
+        self.system_helper.stop_app()
+        mock_run.assert_called_once_with(
+            ["sudo", "systemctl", "--no-block", "stop", "retroi-web"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+
+    @mock.patch.dict(os.environ, {"RETROI_WEB_MODE": "1"})
+    @mock.patch("subprocess.run")
+    def test_restart_web_app(self, mock_run):
+        self.system_helper.restart_app()
+        mock_run.assert_called_once_with(
+            ["sudo", "systemctl", "--no-block", "restart", "retroi-web"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
         )
 
     @freeze_time("2026-01-14 20:00:00")

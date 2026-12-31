@@ -5,6 +5,7 @@ from core.factories.settings_factories import (
     create_admin_settings,
     create_party_mode_settings,
 )
+from helper.responsive import responsive_width
 
 
 class AdminPasswordDialog(ft.AlertDialog):
@@ -34,7 +35,7 @@ class AdminPasswordDialog(ft.AlertDialog):
         self.actions_alignment = ft.MainAxisAlignment.SPACE_BETWEEN
         self.title = "Admin Passwort"
         self.content = ft.Column(
-            width=400,
+            width=responsive_width(400),
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[self.password],

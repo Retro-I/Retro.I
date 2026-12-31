@@ -10,6 +10,7 @@ from core.factories.helper_factories import (
     create_system_helper,
 )
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsUpdateDialog(ft.AlertDialog):
@@ -43,10 +44,12 @@ class SettingsUpdateDialog(ft.AlertDialog):
             spans=[
                 ft.TextSpan("Aktueller Stand: "),
                 self.curr_revision_span,
-            ]
+            ],
+            max_lines=2,
+            overflow=ft.TextOverflow.ELLIPSIS,
         )
         self.content = ft.Column(
-            width=500,
+            width=responsive_width(500, margin=56),
             tight=True,
             controls=[
                 ft.Divider(),
@@ -55,7 +58,7 @@ class SettingsUpdateDialog(ft.AlertDialog):
                     tab_alignment=ft.TabAlignment.CENTER,
                     tabs=[
                         ft.Tab(
-                            text="          Branches          ",
+                            text="Branches",
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.CENTER,
                                 horizontal_alignment=(
@@ -68,7 +71,7 @@ class SettingsUpdateDialog(ft.AlertDialog):
                             ),
                         ),
                         ft.Tab(
-                            text="            Tags            ",
+                            text="Versionen",
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.CENTER,
                                 horizontal_alignment=(
@@ -142,7 +145,13 @@ class SettingsUpdateDialog(ft.AlertDialog):
                                 overflow=ft.TextOverflow.ELLIPSIS,
                                 expand=True,
                             ),
-                            ft.Text(r["date"], size=16),
+                            ft.Text(
+                                r["date"],
+                                size=12,
+                                width=80,
+                                max_lines=1,
+                                overflow=ft.TextOverflow.ELLIPSIS,
+                            ),
                         ],
                     ),
                 ),

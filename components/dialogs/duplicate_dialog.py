@@ -1,24 +1,28 @@
 import flet as ft
 
+from helper.responsive import responsive_width
+
 
 class DuplicateDialog(ft.AlertDialog):
-    name_span = ft.TextSpan("Radiosender")
-
     def __init__(self):
         super().__init__()
 
-        self.title = ft.Text(
-            spans=[self.name_span, ft.TextSpan(" ist bereits in der Liste!")],
-            size=20,
+        self.title = ft.Text("Radiosender bereits vorhanden", max_lines=2)
+        self.name_text = ft.Text(
+            "",
+            width=responsive_width(400, margin=56),
+            max_lines=3,
+            overflow=ft.TextOverflow.ELLIPSIS,
         )
+        self.content = self.name_text
         self.actions = [ft.FilledButton("Ok", on_click=lambda e: self.close())]
         self.actions_alignment = ft.MainAxisAlignment.END
 
     def open_dialog(self, name):
+        self.name_text.value = f"{name} ist bereits in der Liste."
+        self.name_text.update()
         self.open = True
         self.update()
-        self.name_span.text = name
-        self.name_span.update()
 
     def close(self):
         self.open = False

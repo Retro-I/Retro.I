@@ -35,6 +35,9 @@ class Theme:
         self.theme = ft.Theme(
             color_scheme_seed="green",
             scrollbar_theme=self.get_scrollbar_theme(),
+            dialog_theme=ft.DialogTheme(
+                inset_padding=ft.padding.Padding(12, 16, 12, 16)
+            ),
         )
 
         self.radio_tab = RadioTab(
@@ -70,10 +73,7 @@ class Theme:
         tabs = []
         tabs.append(self.radio_tab)
         tabs.append(self.bluetooth_tab)
-
-        if self.party_mode_settings.is_party_mode():
-            tabs.append(self.soundboard_tab)
-
+        tabs.append(self.soundboard_tab)
         tabs.append(self.settings_tab)
 
         return tabs

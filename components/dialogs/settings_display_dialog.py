@@ -9,6 +9,7 @@ from core.factories.settings_factories import (
     create_scrollbar_settings,
 )
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsDisplayDialog(ft.AlertDialog):
@@ -39,7 +40,7 @@ class SettingsDisplayDialog(ft.AlertDialog):
         self.title = ft.Text("Anzeige")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Switch(

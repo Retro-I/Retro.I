@@ -46,7 +46,7 @@
                         },
                         "num-bands": {
                             "type": "integer",
-                            "default": 32
+                            "default": 8
                         },
                         "pitch-left": {
                             "type": "number",

@@ -89,6 +89,48 @@ class TestBluetoothHelper(unittest.TestCase):
         mock.assert_any_call("bluetoothctl discoverable off")
         self.assertFalse(self.bluetooth_helper.discovery_on)
 
+    @patch.dict("os.environ", {"RETROI_WEB_MODE": "1"})
+    @patch("core.helpers.pi.bluetooth.threading.Timer")
+    @patch("core.helpers.pi.bluetooth.subprocess.run")
+    @patch("core.helpers.pi.bluetooth.PiBluetoothHelper._start_pairing_agent")
+    def test_web_discovery_starts_pairing_window(
+        self, mock_start_agent, mock_run, mock_timer
+    ):
+        self.bluetooth_helper.bluetooth_discovery_on()
+
+        mock_start_agent.assert_called_once_with()
+        self.assertEqual(
+            [command_call.args[0] for command_call in mock_run.call_args_list],
+            [
+                ["bluetoothctl", "pairable", "on"],
+                ["bluetoothctl", "discoverable-timeout", "180"],
+                ["bluetoothctl", "discoverable", "on"],
+            ],
+        )
+        mock_timer.assert_called_once_with(
+            180, self.bluetooth_helper.bluetooth_discovery_off
+        )
+        mock_timer.return_value.start.assert_called_once_with()
+        self.assertTrue(self.bluetooth_helper.is_discovery_on())
+
+    @patch.dict("os.environ", {"RETROI_WEB_MODE": "1"})
+    @patch("core.helpers.pi.bluetooth.PiBluetoothHelper._stop_pairing_agent")
+    @patch("core.helpers.pi.bluetooth.subprocess.run")
+    def test_web_discovery_off_disables_pairing(
+        self, mock_run, mock_stop_agent
+    ):
+        self.bluetooth_helper.bluetooth_discovery_off()
+
+        self.assertEqual(
+            [command_call.args[0] for command_call in mock_run.call_args_list],
+            [
+                ["bluetoothctl", "pairable", "off"],
+                ["bluetoothctl", "discoverable", "off"],
+            ],
+        )
+        mock_stop_agent.assert_called_once_with()
+        self.assertFalse(self.bluetooth_helper.is_discovery_on())
+
     @patch("core.helpers.pi.bluetooth.subprocess.run")
     def test_get_bluetooth_display_name(self, mock):
         mock.return_value = MagicMock(stdout=" Test-Name")
@@ -198,6 +240,29 @@ class TestBluetoothHelper(unittest.TestCase):
             ["bluetoothctl", "devices", "Paired"], text=True
         )
 
+    @patch("core.helpers.pi.bluetooth.subprocess.check_output")
+    def test_get_paired_devices_accepts_lowercase_mac_and_empty_name(
+        self, mock_get_paired_devices
+    ):
+        mock_get_paired_devices.return_value = (
+            "  Device aa:bb:cc:dd:ee:ff   Headphones  \n"
+            "Device 11:22:33:44:55:66"
+        )
+
+        self.assertEqual(
+            self.bluetooth_helper.get_paired_devices(),
+            [
+                {
+                    "name": "Headphones",
+                    "mac_address": "aa:bb:cc:dd:ee:ff",
+                },
+                {
+                    "name": "",
+                    "mac_address": "11:22:33:44:55:66",
+                },
+            ],
+        )
+
     @patch("core.helpers.pi.bluetooth.subprocess.run")
     def test_remove_device(self, mock_system):
         mock_system.return_value = MagicMock()
@@ -276,6 +341,26 @@ class TestBluetoothHelper(unittest.TestCase):
         mock_system.assert_any_call(
             ["bluetoothctl", "devices", "Connected"],
             stdout=subprocess.PIPE,
+        )
+
+    @patch("core.helpers.pi.bluetooth.subprocess.run")
+    def test_get_connected_device_mac_with_whitespace_and_multiple_lines(
+        self, mock_system
+    ):
+        mock_system.return_value = MagicMock(
+            stdout=(
+                b"  Device AA:AA:AA:AA:AA:AA Headphones Name  \n"
+                b"Device BB:BB:BB:BB:BB:BB Another Device"
+            )
+        )
+
+        self.assertEqual(
+            self.bluetooth_helper.get_connected_device_mac(),
+            "AA:AA:AA:AA:AA:AA",
+        )
+        self.assertEqual(
+            self.bluetooth_helper.get_connected_device_name(),
+            "Headphones Name",
         )
 
     @patch("core.helpers.pi.bluetooth.subprocess.run")

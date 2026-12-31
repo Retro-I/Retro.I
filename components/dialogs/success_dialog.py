@@ -2,6 +2,7 @@ import flet as ft
 
 from components.dialogs.updates_restart_dialog import UpdatesRestartDialog
 from helper.page_state import PageState
+from helper.responsive import responsive_height, responsive_width
 
 
 class SuccessDialog(ft.AlertDialog):
@@ -14,14 +15,16 @@ class SuccessDialog(ft.AlertDialog):
 
         PageState.page.add(self.updates_restart_dialog)
 
-        self.title = ft.Text("")
-        self.content = ft.Column(
-            [
-                self.display_icon,
-                self.text,
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            tight=True,
+        self.title = ft.Text("", max_lines=2, overflow=ft.TextOverflow.ELLIPSIS)
+        self.content = ft.Container(
+            width=responsive_width(500, margin=56),
+            height=responsive_height(320, margin=112),
+            content=ft.Column(
+                [self.display_icon, self.text],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                scroll=ft.ScrollMode.AUTO,
+                tight=True,
+            ),
         )
         self.modal = True
         self.actions = [

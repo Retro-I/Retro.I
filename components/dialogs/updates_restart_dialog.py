@@ -2,6 +2,7 @@ import flet as ft
 
 from components.icon_btn import IconBtn
 from core.factories.helper_factories import create_system_helper
+from helper.responsive import responsive_width
 
 
 class UpdatesRestartDialog(ft.AlertDialog):
@@ -11,7 +12,7 @@ class UpdatesRestartDialog(ft.AlertDialog):
 
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Row(

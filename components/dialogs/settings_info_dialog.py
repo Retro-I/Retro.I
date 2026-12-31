@@ -10,6 +10,7 @@ from components.scrollbar import with_scrollbar_space
 from core.factories.settings_factories import (
     create_developer_mode_settings as developer_settings,
 )
+from helper.responsive import responsive_width
 
 
 class SettingsInfoDialog(ft.AlertDialog):
@@ -18,7 +19,7 @@ class SettingsInfoDialog(ft.AlertDialog):
         self.info = Info()
 
         self.content = ft.Column(
-            width=500,
+            width=responsive_width(500, margin=56),
             tight=True,
             controls=[
                 ft.Tabs(
@@ -27,7 +28,7 @@ class SettingsInfoDialog(ft.AlertDialog):
                     expand=True,
                     tabs=[
                         ft.Tab(
-                            text="         Systeminfo         ",
+                            text="Systeminfo",
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.CENTER,
                                 horizontal_alignment=(
@@ -40,7 +41,7 @@ class SettingsInfoDialog(ft.AlertDialog):
                             ),
                         ),
                         ft.Tab(
-                            text="        Dokumentation        ",
+                            text="Doku",
                             content=ft.Column(
                                 horizontal_alignment=(
                                     ft.CrossAxisAlignment.CENTER
@@ -49,7 +50,7 @@ class SettingsInfoDialog(ft.AlertDialog):
                             ),
                         ),
                         ft.Tab(
-                            text="           Credits           ",
+                            text="Credits",
                             content=ft.Column(
                                 horizontal_alignment=(
                                     ft.CrossAxisAlignment.CENTER

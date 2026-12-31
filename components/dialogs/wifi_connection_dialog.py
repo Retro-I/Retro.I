@@ -2,10 +2,17 @@ import flet as ft
 
 from components.base_text_field import BaseTextField
 from core.factories.helper_factories import create_wifi_helper
+from helper.responsive import responsive_width
 
 
 class WifiConnectionDialog(ft.AlertDialog):
-    ssid = ft.Text("", size=24, weight=ft.FontWeight.BOLD)
+    ssid = ft.Text(
+        "",
+        size=20,
+        weight=ft.FontWeight.BOLD,
+        max_lines=2,
+        overflow=ft.TextOverflow.ELLIPSIS,
+    )
     password = BaseTextField(
         password=True, can_reveal_password=True, autofocus=True
     )
@@ -29,12 +36,17 @@ class WifiConnectionDialog(ft.AlertDialog):
         self.actions = [self.btn_cancel, self.btn_connect]
         self.actions_alignment = ft.MainAxisAlignment.SPACE_BETWEEN
         self.content = ft.Column(
-            width=400,
+            width=responsive_width(400, margin=56),
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[
                 self.ssid,
-                ft.Row([ft.Text("Passwort:", size=18), self.password]),
+                ft.Row(
+                    [ft.Text("Passwort:", size=18), self.password],
+                    wrap=True,
+                    spacing=8,
+                    run_spacing=8,
+                ),
             ],
         )
 

@@ -1,20 +1,23 @@
+import logging
+
 import flet as ft
 
 from core.factories.helper_factories import create_bluetooth_helper
+from helper.responsive import responsive_width
+
+logger = logging.getLogger(__name__)
 
 
 class BluetoothDiscoveryToggle(ft.FilledButton):
-    ico_discovery_status = ft.Icon(ft.Icons.BLUETOOTH_DISABLED, size=20)
-    txt_discovery_status = ft.Text(
-        "Bluetooth nicht sichtbar", style=ft.TextStyle(size=24)
-    )
-
-    on_discovery_enabled = None
-    on_discovery_disabled = None
-
     def __init__(self, on_dicovery_enabled, on_dicovery_disabled):
         super().__init__()
         self.bluetooth_helper = create_bluetooth_helper()
+        self.ico_discovery_status = ft.Icon(
+            ft.Icons.BLUETOOTH_DISABLED, size=20
+        )
+        self.txt_discovery_status = ft.Text(
+            "Bluetooth nicht sichtbar", style=ft.TextStyle(size=20)
+        )
 
         self.on_discovery_enabled = on_dicovery_enabled
         self.on_discovery_disabled = on_dicovery_disabled
@@ -25,12 +28,23 @@ class BluetoothDiscoveryToggle(ft.FilledButton):
             controls=[self.ico_discovery_status, self.txt_discovery_status],
         )
         self.style = ft.ButtonStyle(bgcolor=ft.Colors.RED)
-        self.width = 500
-        self.height = 80
+        self.width = responsive_width(500)
+        self.height = 64
         self.on_click = lambda e: self.toggle_bluetooth_discovery()
 
     def enable_discovery(self):
-        self.bluetooth_helper.bluetooth_discovery_on()
+        try:
+            self.bluetooth_helper.bluetooth_discovery_on()
+        except Exception:
+            logger.exception("Bluetooth-Pairing-Modus konnte nicht starten")
+            self.txt_discovery_status.value = "Pairing nicht verfügbar"
+            self.ico_discovery_status.name = ft.Icons.BLUETOOTH_DISABLED
+            self.style.bgcolor = ft.Colors.RED
+            self.txt_discovery_status.update()
+            self.ico_discovery_status.update()
+            self.update()
+            return
+
         self.txt_discovery_status.value = "Bluetooth sichtbar"
         self.ico_discovery_status.name = ft.Icons.BLUETOOTH
         self.style.bgcolor = ft.Colors.GREEN

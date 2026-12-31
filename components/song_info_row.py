@@ -11,7 +11,11 @@ constants = Constants()
 
 class SongInfoRow(ft.Container):
     song_info_station = ft.Text(
-        "Kein Radiosender ausgewählt", weight=ft.FontWeight.BOLD, size=16
+        "Kein Radiosender ausgewählt",
+        overflow=ft.TextOverflow.ELLIPSIS,
+        weight=ft.FontWeight.BOLD,
+        size=16,
+        expand=True,
     )
     song_info_title = ft.Text(
         "", size=16, overflow=ft.TextOverflow.ELLIPSIS, expand=True
@@ -64,11 +68,13 @@ class SongInfoRow(ft.Container):
         self.update()
 
     def update(self):
+        self.song_info_station.expand = False
         self.song_info_station.update()
         self.song_info_title.update()
         super().update()
 
     def reset(self):
         self.song_info_station.value = "Kein Radiosender ausgewählt"
+        self.song_info_station.expand = True
         self.song_info_title.value = ""
         self.update()

@@ -1,13 +1,12 @@
-from enum import StrEnum
-
 import flet as ft
 from flet_contrib.color_picker.src.color_picker import ColorPicker
 
 from core.factories.helper_factories import create_color_helper
 from core.factories.settings_factories import create_strip_settings
+from helper.responsive import responsive_height, responsive_width
 
 
-class LedTypeEnum(StrEnum):
+class LedTypeEnum:
     AUTOMATIC = "automatic"
     STATIC = "static"
 
@@ -32,8 +31,8 @@ class LedColorDialog(ft.AlertDialog):
 
         self.title = ft.Text("LED Farbe")
         self.content = ft.Column(
-            width=600,
-            height=500,
+            width=responsive_width(600),
+            height=responsive_height(500),
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[

@@ -39,7 +39,7 @@ class PiRadioMetaHelper(BaseRadioMetaHelper):
                 f"https://{api_prefix}.api.radio-browser.info/json/stations/"
                 f"byname/{name}?order=votes&reverse=true"
             )
-            return requests.get(url)
+            return requests.get(url, timeout=10)
 
         response = _call()
 

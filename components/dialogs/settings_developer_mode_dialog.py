@@ -5,6 +5,7 @@ from core.factories.settings_factories import (
     create_developer_mode_settings as developer_settings,
 )
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsDeveloperModeDialog(ft.AlertDialog):
@@ -17,7 +18,7 @@ class SettingsDeveloperModeDialog(ft.AlertDialog):
         self.title = ft.Text("Entwicklermodus")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Switch(

@@ -1,3 +1,5 @@
+import os
+
 import flet as ft
 
 from components.dialogs.audio_effects_dialog import AudioEffectsDialog
@@ -86,6 +88,12 @@ class Taskbar(ft.AppBar):
             size=18,
         )
 
+        self.web_mode = os.getenv("RETROI_WEB_MODE") == "1"
+
+        if self.web_mode:
+            self.txt_volume.visible = False
+            self.txt_eq.visible = False
+
         self.title = ft.Row(
             controls=[
                 ft.Container(
@@ -112,22 +120,46 @@ class Taskbar(ft.AppBar):
         )
         self.bgcolor = ft.Colors.SURFACE_CONTAINER_HIGHEST
         self.toolbar_height = 50
-        self.actions = [
-            ft.Row(
-                controls=[
-                    ft.VerticalDivider(),
-                    self.ico_shutdown,
-                    ft.VerticalDivider(),
-                    self.ico_toggle_theme,
-                    ft.VerticalDivider(),
-                    self.ico_wifi,
-                    ft.VerticalDivider(),
-                    self.ico_bluetooth,
-                    ft.VerticalDivider(),
+        if self.web_mode:
+            self.mobile_menu = ft.PopupMenuButton(
+                icon=ft.Icons.MORE_VERT,
+                tooltip="Weitere Aktionen",
+                items=[
+                    ft.PopupMenuItem(
+                        text="Erscheinungsbild",
+                        icon=ft.Icons.PALETTE_OUTLINED,
+                        on_click=lambda e: self.toggle_theme(),
+                    ),
+                    ft.PopupMenuItem(
+                        text="WLAN",
+                        icon=ft.Icons.WIFI,
+                        on_click=lambda e: self.on_ico_wifi_click(),
+                    ),
+                    ft.PopupMenuItem(
+                        text="Herunterfahren / Neustarten",
+                        icon=ft.Icons.POWER_SETTINGS_NEW,
+                        on_click=lambda e: self.on_ico_shutdown_click(),
+                    ),
                 ],
-                spacing=10,
             )
-        ]
+            self.actions = [self.mobile_menu]
+        else:
+            self.actions = [
+                ft.Row(
+                    controls=[
+                        ft.VerticalDivider(),
+                        self.ico_shutdown,
+                        ft.VerticalDivider(),
+                        self.ico_toggle_theme,
+                        ft.VerticalDivider(),
+                        self.ico_wifi,
+                        ft.VerticalDivider(),
+                        self.ico_bluetooth,
+                        ft.VerticalDivider(),
+                    ],
+                    spacing=10,
+                )
+            ]
 
         self.wifi_connection_dialog = WifiConnectionDialog(self.update)
         self.wifi_dialog = WifiDialog(
@@ -142,8 +174,9 @@ class Taskbar(ft.AppBar):
         self.volume_dialog.update_content()
         self.update_eq_icon()
         self.audio_effects_dialog.update_content()
-        self.update_wifi()
-        self.update_bluetooth_icon()
+        if not self.web_mode:
+            self.update_wifi()
+            self.update_bluetooth_icon()
         super().update()
 
     def toggle_theme(self):
@@ -153,11 +186,15 @@ class Taskbar(ft.AppBar):
             if self.theme_helper.get_theme() == ft.ThemeMode.LIGHT
             else ft.Icons.DARK_MODE
         )
-        self.ico_toggle_theme.update()
+        if not self.web_mode:
+            self.ico_toggle_theme.update()
         PageState.page.theme_mode = self.theme_helper.get_theme()
         PageState.page.update()
 
     def update_wifi(self):
+        if self.web_mode:
+            return
+
         if self.system_helper.is_connection_over_lan():
             self.ico_wifi.icon = ft.Icons.LAN
             self.ico_wifi.icon_color = ft.Colors.GREEN
@@ -182,6 +219,9 @@ class Taskbar(ft.AppBar):
             return
 
     def update_bluetooth_icon(self):
+        if self.web_mode:
+            return
+
         if self.bluetooth_helper.is_bluetooth_on():
             self.ico_bluetooth.name = ft.Icons.BLUETOOTH_ROUNDED
             self.ico_bluetooth.color = ft.Colors.ON_SURFACE

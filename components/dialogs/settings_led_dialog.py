@@ -4,6 +4,7 @@ from components.dialogs.led_color_dialog import LedColorDialog, LedTypeEnum
 from core.factories.helper_factories import create_color_helper
 from core.factories.settings_factories import create_strip_settings
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 
 class SettingsLedDialog(ft.AlertDialog):
@@ -42,7 +43,7 @@ class SettingsLedDialog(ft.AlertDialog):
         self.title = ft.Text("LED-Streifen")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             expand=True,
             controls=[
                 ft.Switch(
