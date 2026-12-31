@@ -68,11 +68,13 @@ class SongInfoRow(ft.Container):
         self.update()
 
     def update(self):
+        self.song_info_station.expand = False
         self.song_info_station.update()
         self.song_info_title.update()
         super().update()
 
     def reset(self):
         self.song_info_station.value = "Kein Radiosender ausgewählt"
+        self.song_info_station.expand = True
         self.song_info_title.value = ""
         self.update()
