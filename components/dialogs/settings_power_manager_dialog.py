@@ -1,7 +1,7 @@
 from datetime import time
 
 import flet as ft
-from helper.responsive import responsive_width
+from helper.responsive import responsive_height, responsive_width
 
 from core.factories.settings_factories import (
     create_power_management_settings,
@@ -38,7 +38,8 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
 
         self.content = ft.Column(
             width=responsive_width(500),
-            tight=True,
+            height=responsive_height(480, margin=112),
+            scroll=ft.ScrollMode.AUTO,
             controls=[
                 self.time_picker,
                 self.switch,
@@ -67,6 +68,7 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
                     ft.Checkbox(
                         value=item["enabled"],
                         label=item["name"],
+                        expand=True,
                         on_change=lambda e, i=item: self.on_toggle_day(e, i),
                     ),
                     ft.TextButton(
@@ -76,8 +78,6 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
                     ),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                wrap=True,
-                run_spacing=4,
             )
             for item in self.power_management_settings.get_management_settings()
         ]
