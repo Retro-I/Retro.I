@@ -2,6 +2,7 @@ import flet as ft
 
 from components.icon_btn import IconBtn
 from core.factories.helper_factories import create_system_helper
+from helper.responsive import responsive_width
 
 
 class SettingsAppControlDialog(ft.AlertDialog):
@@ -12,12 +13,14 @@ class SettingsAppControlDialog(ft.AlertDialog):
 
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Row(
                     alignment=ft.MainAxisAlignment.CENTER,
-                    spacing=75,
+                    wrap=True,
+                    spacing=16,
+                    run_spacing=16,
                     controls=[
                         IconBtn(
                             text="App beenden",

@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_width
 
 from components.dialogs.updates_restart_dialog import UpdatesRestartDialog
 from core.factories.settings_factories import (
@@ -17,7 +18,7 @@ class SettingsDeveloperModeDialog(ft.AlertDialog):
         self.title = ft.Text("Entwicklermodus")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Switch(

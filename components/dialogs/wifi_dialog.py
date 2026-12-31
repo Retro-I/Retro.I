@@ -6,6 +6,7 @@ from core.factories.helper_factories import (
     create_system_helper,
     create_wifi_helper,
 )
+from helper.responsive import responsive_width
 
 
 class WifiDialog(ft.AlertDialog):
@@ -41,7 +42,7 @@ class WifiDialog(ft.AlertDialog):
                     "Verfügbare Netzwerke:", size=20, weight=ft.FontWeight.BOLD
                 ),
                 ft.Column(
-                    width=500,
+                    width=responsive_width(500),
                     expand=True,
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -121,3 +122,13 @@ class WifiDialog(ft.AlertDialog):
     def close(self):
         self.open = False
         self.update()
+
+    def resize(self, width, height):
+        super().resize(width, height)
+
+        if width < 600:
+            self.content.controls[1].width = width - 40
+        else:
+            self.content.controls[1].width = 500
+
+        self.content.controls[1].update()

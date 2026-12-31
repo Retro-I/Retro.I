@@ -7,6 +7,7 @@ from core.factories.helper_factories import (
     create_sounds_helper,
 )
 from helper.constants import Constants
+from helper.responsive import responsive_width
 
 constants = Constants()
 
@@ -32,20 +33,23 @@ class SoundboardSearchDialog(ft.AlertDialog):
         self.sounds_helper = create_sounds_helper()
 
         self.content = ft.Column(
-            width=600,
+            width=responsive_width(600),
             expand=True,
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Row(
-                    [
+                    controls=[
                         self.search_textfield,
                         ft.FilledButton(
-                            "Suchen", on_click=lambda e: self.search_sounds()
+                            "Suchen",
+                            on_click=lambda e: self.search_sounds(),
                         ),
                     ],
-                    spacing=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    wrap=True,
+                    spacing=8,
+                    run_spacing=8,
                 ),
                 ft.Column(
                     controls=[self.loading, self.not_found_text, self.listview],

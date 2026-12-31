@@ -2,6 +2,7 @@ import threading
 import time
 
 import flet as ft
+from helper.responsive import responsive_width
 
 from components.dialogs.credits import Credits
 from components.dialogs.documentation import Documentation
@@ -18,7 +19,7 @@ class SettingsInfoDialog(ft.AlertDialog):
         self.info = Info()
 
         self.content = ft.Column(
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Tabs(

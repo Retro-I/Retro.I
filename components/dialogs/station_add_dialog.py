@@ -5,6 +5,7 @@ from components.radio_grid import RadioGrid
 from core.factories.settings_factories import create_radio_stations_settings
 from helper.constants import Constants
 from helper.page_state import PageState
+from helper.responsive import responsive_width
 
 constants = Constants()
 
@@ -34,7 +35,9 @@ class StationAddDialog(ft.AlertDialog):
         )
 
         self.content = ft.Column(
-            width=500, tight=True, alignment=ft.MainAxisAlignment.CENTER
+            width=responsive_width(500),
+            tight=True,
+            alignment=ft.MainAxisAlignment.CENTER,
         )
         self.title = self.text
         self.actions = [
@@ -82,3 +85,15 @@ class StationAddDialog(ft.AlertDialog):
         self.btn_play.update()
 
         self.update()
+
+    def resize(self, width, height):
+        super().resize(width, height)
+        self.content.width = width - 50
+        self.content.height = height - 100
+        self.update()
+
+    def on_route_change(self, route):
+        if route == "/":
+            self.close()
+        else:
+            self.open_dialog(route)

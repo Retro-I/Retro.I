@@ -1,6 +1,7 @@
 from datetime import time
 
 import flet as ft
+from helper.responsive import responsive_width
 
 from core.factories.settings_factories import (
     create_power_management_settings,
@@ -36,7 +37,7 @@ class SettingsPowerManagerDialog(ft.AlertDialog):
         )
 
         self.content = ft.Column(
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 self.time_picker,

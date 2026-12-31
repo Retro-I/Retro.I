@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_width
 
 from components.base_text_field import BaseTextField
 from core.factories.settings_factories import (
@@ -34,7 +35,7 @@ class AdminPasswordDialog(ft.AlertDialog):
         self.actions_alignment = ft.MainAxisAlignment.SPACE_BETWEEN
         self.title = "Admin Passwort"
         self.content = ft.Column(
-            width=400,
+            width=responsive_width(400),
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[self.password],

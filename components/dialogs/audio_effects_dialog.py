@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_width
 
 from core.app_state import AppState
 from core.factories.helper_factories import (
@@ -26,7 +27,7 @@ class AudioEffectsDialog(ft.AlertDialog):
             min=self.bass_steps.get_min_step(),
             max=self.bass_steps.get_max_step(),
             divisions=self.bass_steps.get_steps_count() - 1,
-            width=350,
+            width=responsive_width(350),
             value=Constants.current_bass_step,
         )
 
@@ -35,7 +36,7 @@ class AudioEffectsDialog(ft.AlertDialog):
             min=self.treble_steps.get_min_step(),
             max=self.treble_steps.get_max_step(),
             divisions=self.treble_steps.get_steps_count() - 1,
-            width=350,
+            width=responsive_width(350),
             value=Constants.current_treble_step,
         )
 

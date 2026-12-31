@@ -2,6 +2,7 @@ import flet as ft
 
 from components.base_text_field import BaseTextField
 from core.factories.helper_factories import create_bluetooth_helper
+from helper.responsive import responsive_width
 
 
 class BluetoothDisplayNameDialog(ft.AlertDialog):
@@ -19,7 +20,7 @@ class BluetoothDisplayNameDialog(ft.AlertDialog):
         self.title = ft.Text("Bluetooth Anzeigename")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[self.display_name_textfield],
         )

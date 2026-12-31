@@ -2,6 +2,7 @@ import flet as ft
 
 from components.base_text_field import BaseTextField
 from core.factories.helper_factories import create_wifi_helper
+from helper.responsive import responsive_width
 
 
 class WifiConnectionDialog(ft.AlertDialog):
@@ -29,7 +30,7 @@ class WifiConnectionDialog(ft.AlertDialog):
         self.actions = [self.btn_cancel, self.btn_connect]
         self.actions_alignment = ft.MainAxisAlignment.SPACE_BETWEEN
         self.content = ft.Column(
-            width=400,
+            width=responsive_width(400),
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[

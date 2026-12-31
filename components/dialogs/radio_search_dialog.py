@@ -6,6 +6,7 @@ from components.radio_grid import RadioGrid
 from components.scrollbar import with_scrollbar_space
 from core.factories.helper_factories import create_radio_meta_helper
 from helper.constants import Constants
+from helper.responsive import responsive_width
 
 constants = Constants()
 
@@ -30,20 +31,23 @@ class RadioSearchDialog(ft.AlertDialog):
         self.station_add_dialog = StationAddDialog(radio_grid)
 
         self.content = ft.Column(
-            width=600,
+            width=responsive_width(600),
             expand=True,
             tight=True,
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Row(
-                    [
+                    controls=[
                         self.search_textfield,
                         ft.FilledButton(
-                            "Suchen", on_click=lambda e: self.search_stations()
+                            "Suchen",
+                            on_click=lambda e: self.search_stations(),
                         ),
                     ],
-                    spacing=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    wrap=True,
+                    spacing=8,
+                    run_spacing=8,
                 ),
                 ft.Column(
                     controls=[self.loading, self.not_found_text, self.listview],

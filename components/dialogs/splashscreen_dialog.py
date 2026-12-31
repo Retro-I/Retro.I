@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_width, responsive_height
 
 from components.image_slider import ImageSlider
 from core.factories.helper_factories import create_splashscreen_helper
@@ -27,8 +28,8 @@ class SplashscreenDialog(ft.AlertDialog):
 
         self.title = ft.Text("Splashscreen")
         self.content = ft.Column(
-            width=600,
-            height=500,
+            width=responsive_width(600),
+            height=responsive_height(500),
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[self.image_slider],

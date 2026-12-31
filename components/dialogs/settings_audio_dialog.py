@@ -3,6 +3,7 @@ import flet as ft
 from components.volume_input_field import VolumeInputField
 from components.volume_step_input_field import VolumeStepInputField
 from core.factories.helper_factories import create_audio_helper
+from helper.responsive import responsive_width
 
 
 class SettingsAudioDialog(ft.AlertDialog):
@@ -23,7 +24,7 @@ class SettingsAudioDialog(ft.AlertDialog):
         self.title = ft.Text("Audio")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 self.audio_dropdown,
@@ -47,7 +48,10 @@ class SettingsAudioDialog(ft.AlertDialog):
         self.audio_state.toggle_default_station_autoplay()
 
     def get_audio_output_options(self):
-        sinks = self.audio_state.get_audio_sinks()
+        try:
+            sinks = self.audio_state.get_audio_sinks()
+        except Exception:
+            sinks = []
         return [
             ft.DropdownOption(
                 key=sink["id"],
@@ -57,7 +61,10 @@ class SettingsAudioDialog(ft.AlertDialog):
         ]
 
     def get_default_option(self):
-        sink = self.audio_state.get_current_audio_sink()
+        try:
+            sink = self.audio_state.get_current_audio_sink()
+        except Exception:
+            sink = None
         return sink["id"] if sink is not None else None
 
     def on_audio_output_change(self, e):

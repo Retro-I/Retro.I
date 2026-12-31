@@ -1,4 +1,5 @@
 import flet as ft
+from helper.responsive import responsive_width
 
 from components.dialogs.download_dialog import DownloadDialog
 from components.dialogs.error_dialog import ErrorDialog
@@ -46,7 +47,7 @@ class SettingsUpdateDialog(ft.AlertDialog):
             ]
         )
         self.content = ft.Column(
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Divider(),

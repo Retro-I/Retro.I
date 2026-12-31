@@ -5,6 +5,7 @@ from core.factories.helper_factories import (
     create_audio_helper,
     create_strip_state,
 )
+from helper.responsive import responsive_width
 
 
 class VolumeDialog(ft.AlertDialog):
@@ -29,7 +30,7 @@ class VolumeDialog(ft.AlertDialog):
         self.title = ft.Text("Lautstärke")
         self.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
-            width=500,
+            width=responsive_width(500),
             tight=True,
             controls=[
                 ft.Switch(
@@ -72,3 +73,8 @@ class VolumeDialog(ft.AlertDialog):
     def open_dialog(self):
         self.open = True
         self.update()
+
+    def resize(self, width, height):
+        super().resize(width, height)
+        self.content.width = min(500, width - 50)
+        self.content.update()
