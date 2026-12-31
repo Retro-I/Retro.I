@@ -1,3 +1,5 @@
+import asyncio
+
 import flet as ft
 
 from components.base_text_field import BaseTextField
@@ -5,36 +7,25 @@ from components.dialogs.station_add_dialog import StationAddDialog
 from components.radio_grid import RadioGrid
 from components.scrollbar import with_scrollbar_space
 from core.factories.helper_factories import create_radio_meta_helper
-from helper.constants import Constants
-from helper.responsive import responsive_width
-
-constants = Constants()
+from helper.responsive import responsive_height, responsive_width
 
 
 class RadioSearchDialog(ft.AlertDialog):
-    text = ft.Text("")
-
-    loading = ft.ProgressRing(visible=False)
-    not_found_text = ft.Text("Kein Radiosender gefunden!", visible=False)
-    listview = with_scrollbar_space(
-        ft.ListView(spacing=10, expand=True, visible=False)
-    )
-    search_textfield = BaseTextField(label="Radiosender", expand=True)
-
-    station_add_dialog: StationAddDialog = None
-
     def __init__(self, radio_grid: RadioGrid):
         super().__init__()
 
         self.radio_meta_helper = create_radio_meta_helper()
-
         self.station_add_dialog = StationAddDialog(radio_grid)
+        self.search_textfield = BaseTextField(label="Radiosender", expand=True)
+        self.results = ft.Column(
+            tight=True,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+        self.on_dismiss = lambda e: self.close()
 
         self.content = ft.Column(
             width=responsive_width(600),
-            expand=True,
             tight=True,
-            alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Row(
@@ -42,18 +33,14 @@ class RadioSearchDialog(ft.AlertDialog):
                         self.search_textfield,
                         ft.FilledButton(
                             "Suchen",
-                            on_click=lambda e: self.search_stations(),
+                            on_click=self.search_stations,
                         ),
                     ],
                     wrap=True,
                     spacing=8,
                     run_spacing=8,
                 ),
-                ft.Column(
-                    controls=[self.loading, self.not_found_text, self.listview],
-                    expand=True,
-                    alignment=ft.MainAxisAlignment.CENTER,
-                ),
+                self.results,
             ],
         )
 
@@ -65,30 +52,24 @@ class RadioSearchDialog(ft.AlertDialog):
         self.open = False
         self.update()
 
-    def search_stations(self):
-        self.listview.visible = False
-        self.listview.update()
+    async def search_stations(self, e=None):
+        self.results.controls = [ft.ProgressRing()]
+        self.results.update()
 
-        self.not_found_text.visible = False
-        self.not_found_text.update()
+        name = (self.search_textfield.value or "").strip()
+        try:
+            stations = await asyncio.to_thread(
+                self.radio_meta_helper.get_stations_by_name, name
+            )
+        except Exception:
+            stations = []
 
-        self.loading.visible = True
-        self.loading.update()
+        if not stations:
+            self.results.controls = [ft.Text("Kein Radiosender gefunden!")]
+            self.results.update()
+            return
 
-        name = self.search_textfield.value
-        stations = self.radio_meta_helper.get_stations_by_name(name)
-
-        self.loading.visible = False
-        self.loading.update()
-
-        if len(stations) == 0:
-            self.not_found_text.visible = True
-        else:
-            self.not_found_text.visible = False
-
-        self.not_found_text.update()
-
-        self.listview.controls = []
+        station_controls = []
         for el in stations:
             img = ft.Container(
                 ft.Icon(ft.Icons.MUSIC_NOTE), width=60, height=60
@@ -129,7 +110,15 @@ class RadioSearchDialog(ft.AlertDialog):
                 ),
             )
 
-            self.listview.controls.append(element)
+            station_controls.append(element)
 
-        self.listview.visible = True
-        self.listview.update()
+        listview = with_scrollbar_space(
+            ft.ListView(
+                controls=station_controls,
+                spacing=10,
+                height=responsive_height(320, margin=112),
+                width=responsive_width(600),
+            )
+        )
+        self.results.controls = [listview]
+        self.results.update()
