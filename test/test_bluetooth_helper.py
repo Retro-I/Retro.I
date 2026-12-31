@@ -198,6 +198,29 @@ class TestBluetoothHelper(unittest.TestCase):
             ["bluetoothctl", "devices", "Paired"], text=True
         )
 
+    @patch("core.helpers.pi.bluetooth.subprocess.check_output")
+    def test_get_paired_devices_accepts_lowercase_mac_and_empty_name(
+        self, mock_get_paired_devices
+    ):
+        mock_get_paired_devices.return_value = (
+            "  Device aa:bb:cc:dd:ee:ff   Headphones  \n"
+            "Device 11:22:33:44:55:66"
+        )
+
+        self.assertEqual(
+            self.bluetooth_helper.get_paired_devices(),
+            [
+                {
+                    "name": "Headphones",
+                    "mac_address": "aa:bb:cc:dd:ee:ff",
+                },
+                {
+                    "name": "",
+                    "mac_address": "11:22:33:44:55:66",
+                },
+            ],
+        )
+
     @patch("core.helpers.pi.bluetooth.subprocess.run")
     def test_remove_device(self, mock_system):
         mock_system.return_value = MagicMock()
@@ -276,6 +299,26 @@ class TestBluetoothHelper(unittest.TestCase):
         mock_system.assert_any_call(
             ["bluetoothctl", "devices", "Connected"],
             stdout=subprocess.PIPE,
+        )
+
+    @patch("core.helpers.pi.bluetooth.subprocess.run")
+    def test_get_connected_device_mac_with_whitespace_and_multiple_lines(
+        self, mock_system
+    ):
+        mock_system.return_value = MagicMock(
+            stdout=(
+                b"  Device AA:AA:AA:AA:AA:AA Headphones Name  \n"
+                b"Device BB:BB:BB:BB:BB:BB Another Device"
+            )
+        )
+
+        self.assertEqual(
+            self.bluetooth_helper.get_connected_device_mac(),
+            "AA:AA:AA:AA:AA:AA",
+        )
+        self.assertEqual(
+            self.bluetooth_helper.get_connected_device_name(),
+            "Headphones Name",
         )
 
     @patch("core.helpers.pi.bluetooth.subprocess.run")

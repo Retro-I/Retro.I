@@ -77,12 +77,14 @@ class PiBluetoothHelper(BaseBluetoothHelper):
 
         # Each line typically looks like: "Device XX:XX:XX:XX:XX:XX Device_Name"
         devices = {}
-        for line in output.strip().split("\n"):
-            match = re.match(r"Device ([0-9A-F:]+) (.+)", line)
+        for line in output.splitlines():
+            match = re.match(
+                r"^\s*Device\s+([0-9A-Fa-f:]{17})(?:\s+(.*))?$", line
+            )
             if match:
                 mac_address, name = match.groups()
                 devices[mac_address] = {
-                    "name": name,
+                    "name": (name or "").strip(),
                     "mac_address": mac_address,
                 }
 
@@ -97,12 +99,20 @@ class PiBluetoothHelper(BaseBluetoothHelper):
         ).stdout.decode("utf-8")
 
     def get_connected_device_name(self):
-        result = self.get_connected_device()
-        return result[25:].strip()
+        match = re.search(
+            r"^Device\s+([0-9A-Fa-f:]{17})(?:\s+(.*))?$",
+            self.get_connected_device().strip(),
+            re.MULTILINE,
+        )
+        return match.group(2).strip() if match and match.group(2) else ""
 
     def is_connected(self):
-        return self.get_connected_device_name() != ""
+        return self.get_connected_device_mac() != ""
 
     def get_connected_device_mac(self):
-        result = self.get_connected_device()
-        return result[7:24]
+        match = re.search(
+            r"^Device\s+([0-9A-Fa-f:]{17})(?:\s+.*)?$",
+            self.get_connected_device().strip(),
+            re.MULTILINE,
+        )
+        return match.group(1) if match else ""
