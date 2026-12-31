@@ -232,6 +232,58 @@ class TestAudioSounds(unittest.TestCase):
         self.audio_helper.wait()
         mock_time_sleep.assert_called_once_with(0.5)
 
+    @mock.patch("core.helpers.pi.audio.subprocess.run")
+    def test_wpctl_volume_fallback(self, mock_run):
+        self.audio_helper._mixer = mock.Mock(return_value=None)
+        mock_run.return_value.stdout = "Volume: 0.65"
+
+        self.assertEqual(self.audio_helper.get_volume(), 65)
+        self.audio_helper.set_volume(40)
+
+        self.assertEqual(
+            mock_run.call_args_list,
+            [
+                mock.call(
+                    ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ),
+                mock.call(
+                    ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "40%"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ),
+            ],
+        )
+
+    @mock.patch("core.helpers.pi.audio.subprocess.run")
+    def test_wpctl_mute_fallback(self, mock_run):
+        self.audio_helper._mixer = mock.Mock(return_value=None)
+        mock_run.return_value.stdout = "Volume: 0.65 [MUTED]"
+
+        self.assertTrue(self.audio_helper.is_mute())
+        self.audio_helper._unmute()
+
+        self.assertEqual(
+            mock_run.call_args_list,
+            [
+                mock.call(
+                    ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ),
+                mock.call(
+                    ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ),
+            ],
+        )
+
     @mock.patch("subprocess.run")
     def test_audio_sink_ids(self, mock_run):
         mock_run.return_value = MagicMock(stdout="""

@@ -1,8 +1,9 @@
 import logging
+import os
 import threading
-import time
 
 import flet as ft
+from flet.app import app as flet_app
 
 from components.dialogs.startup_error_dialog import StartupErrorDialog
 from components.gpio_button import GpioButton
@@ -36,6 +37,12 @@ from helper.page_state import PageState
 
 logger = logging.getLogger(__name__)
 
+WEB_MODE = os.getenv("RETROI_WEB_MODE") == "1"
+_runtime_lock = threading.Lock()
+_runtime_started = False
+_controls_started = False
+_runtime_strip = None
+
 wifi_helper = create_wifi_helper()
 bluetooth_helper = create_bluetooth_helper()
 system_helper = create_system_helper()
@@ -68,43 +75,67 @@ def init():
     logs_helper.print_debug_infos()
 
 
-def main(page: ft.Page):
-    try:
-        init()
-    except Exception as ex:
-        logger.info(ex)
+def initialize_runtime():
+    global _runtime_started, _runtime_strip
 
+    with _runtime_lock:
+        if _runtime_started:
+            return _runtime_strip
+
+        try:
+            init()
+        except Exception as ex:
+            logger.info(ex)
+
+        bluetooth_helper.on_startup()
+        _runtime_strip = create_strip_state()
+
+        GpioButton(21, audio_helper.play_toast).activate()
+        GpioButton(
+            gpio_helper.shutdown_button(), system_helper.shutdown_system
+        ).activate()
+        _runtime_started = True
+
+        return _runtime_strip
+
+
+def start_controls_once():
+    global _controls_started
+
+    with _runtime_lock:
+        if _controls_started:
+            return
+        player.startup_sound()
+        audio_effects.start()
+        RotaryVolume()
+        RotaryBass()
+        RotaryTreble()
+        _controls_started = True
+
+
+def _build_application(page: ft.Page, session):
+    page.controls.clear()
     page.theme_mode = theme_helper.get_theme()
-    page.update()
+    page.spacing = 0
+    page.title = "Retro.I"
 
     PageState.page = page
-
-    bluetooth_helper.on_startup()
-
-    strip = create_strip_state()
+    strip = initialize_runtime()
     taskbar = Taskbar(
         on_bass_update=strip.update_bass_strip,
         on_treble_update=strip.update_treble_strip,
     )
-    app_state.subscribe(taskbar.update)
+    session["listener"] = taskbar.update
+    app_state.subscribe(session["listener"])
     theme = Theme(taskbar, strip)
 
     page.navigation_bar = theme.navbar
     page.appbar = taskbar
-    page.window.maximized = True
-    page.window.frameless = True
-    page.spacing = 0
+    if not WEB_MODE:
+        page.window.maximized = True
+        page.window.frameless = True
     page.theme = theme.get()
     page.dark_theme = theme.get()
-    page.title = "Retro.I"
-
-    button = GpioButton(21, audio_helper.play_toast)
-    button.activate()
-
-    shutdown_button = GpioButton(
-        gpio_helper.shutdown_button(), system_helper.shutdown_system
-    )
-    shutdown_button.activate()
 
     for item in theme.get_tabs():
         page.add(item)
@@ -118,24 +149,26 @@ def main(page: ft.Page):
 
     page.update()
 
-    RotaryVolume()
-    RotaryBass()
-    RotaryTreble()
+    start_controls_once()
+    session["stop_event"] = threading.Event()
 
     def background_processes():
-        while True:
-            theme.radio_tab.song_info_row.reload()
-            taskbar.update()
-            if power_management.shutdown_time_reached():
-                system_helper.shutdown_system()
+        while not session["stop_event"].is_set():
+            try:
+                theme.radio_tab.song_info_row.reload()
+                taskbar.update()
+                if power_management.shutdown_time_reached():
+                    system_helper.shutdown_system()
+            except Exception:
+                logger.exception("Hintergrundaktualisierung fehlgeschlagen")
+                break
 
-            time.sleep(2)
+            if session["stop_event"].wait(2):
+                break
 
-    process = threading.Thread(target=background_processes)
+    process = threading.Thread(target=background_processes, daemon=True)
+    session["thread"] = process
     process.start()
-
-    player.startup_sound()
-    audio_effects.start()
 
     if (
         audio_helper.is_default_station_autoplay_enabled()
@@ -149,4 +182,41 @@ def main(page: ft.Page):
         )
 
 
-ft.app(main, assets_dir="assets")
+def main(page: ft.Page):
+    session = {"released": False}
+
+    def cleanup(event=None):
+        if session["released"]:
+            return
+        session["released"] = True
+
+        stop_event = session.get("stop_event")
+        stop = getattr(stop_event, "set", None)
+        if callable(stop):
+            stop()
+        process = session.get("thread")
+        if process is not None and process is not threading.current_thread():
+            process.join(timeout=3)
+
+        listener = session.get("listener")
+        if listener is not None:
+            app_state.unsubscribe(listener)
+        if PageState.page is page:
+            PageState.page = None
+
+    page.on_disconnect = None
+    page.on_close = cleanup
+
+    _build_application(page, session)
+
+
+if WEB_MODE:
+    flet_app(
+        main,
+        assets_dir="assets",
+        view=ft.AppView.WEB_BROWSER,
+        host=os.getenv("RETROI_WEB_HOST", "0.0.0.0"),
+        port=int(os.getenv("RETROI_WEB_PORT", "80")),
+    )
+else:
+    flet_app(main, assets_dir="assets")

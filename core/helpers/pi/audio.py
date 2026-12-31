@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import subprocess
@@ -16,6 +17,7 @@ from core.helpers.base.audio import BaseAudioHelper
 from helper.constants import Constants
 
 c = Constants()
+logger = logging.getLogger(__name__)
 
 
 class PiAudioHelper(BaseAudioHelper):
@@ -27,6 +29,7 @@ class PiAudioHelper(BaseAudioHelper):
     def __init__(self):
         home_dir = os.environ.get("HOME")
         self.mixers_path = f"{home_dir}/mixers.txt"
+        self._alsa_mixer_unavailable = False
 
         self.settings_sync_helper = create_settings_sync_helper()
         self.sounds_helper = create_sounds_helper()
@@ -39,20 +42,57 @@ class PiAudioHelper(BaseAudioHelper):
     def _mixer(self):
         with open(self.mixers_path, "w") as f:
             f.write(str(a.mixers()))
-        return a.Mixer("Master")
+        try:
+            return a.Mixer("Master")
+        except a.ALSAAudioError:
+            if not self._alsa_mixer_unavailable:
+                logger.warning(
+                    "ALSA-Mixer 'Master' fehlt; verwende wpctl als Fallback."
+                )
+                self._alsa_mixer_unavailable = True
+            return None
+
+    @staticmethod
+    def _run_wpctl(*arguments):
+        result = subprocess.run(
+            ["wpctl", *arguments], capture_output=True, text=True, check=True
+        )
+        return result.stdout.strip()
 
     def set_volume(self, value):
         if 0 <= value <= 100:
-            self._mixer().setvolume(value)
+            mixer = self._mixer()
+            if mixer is not None:
+                mixer.setvolume(value)
+            else:
+                self._run_wpctl(
+                    "set-volume", "@DEFAULT_AUDIO_SINK@", f"{value}%"
+                )
 
     def _mute(self):
-        self._mixer().setmute(1)
+        mixer = self._mixer()
+        if mixer is not None:
+            mixer.setmute(1)
+        else:
+            self._run_wpctl("set-mute", "@DEFAULT_AUDIO_SINK@", "1")
 
     def _unmute(self):
-        self._mixer().setmute(0)
+        mixer = self._mixer()
+        if mixer is not None:
+            mixer.setmute(0)
+        else:
+            self._run_wpctl("set-mute", "@DEFAULT_AUDIO_SINK@", "0")
 
     def get_volume(self):
-        return self._mixer().getvolume()[0]
+        mixer = self._mixer()
+        if mixer is not None:
+            return mixer.getvolume()[0]
+
+        output = self._run_wpctl("get-volume", "@DEFAULT_AUDIO_SINK@")
+        match = re.search(r"Volume:\s*(\d+(?:\.\d+)?)", output)
+        if match is None:
+            raise RuntimeError(f"wpctl lieferte keinen Lautstärkewert: {output}")
+        return min(100, max(0, round(float(match.group(1)) * 100)))
 
     def toggle_mute(self):
         if self.is_mute():
@@ -62,7 +102,12 @@ class PiAudioHelper(BaseAudioHelper):
         return True
 
     def is_mute(self):
-        return self._mixer().getmute()[0] == 1
+        mixer = self._mixer()
+        if mixer is not None:
+            return mixer.getmute()[0] == 1
+
+        output = self._run_wpctl("get-volume", "@DEFAULT_AUDIO_SINK@").upper()
+        return "[MUTED]" in output
 
     def get_audio_sinks(self) -> list[dict]:
         result = subprocess.run(

@@ -70,10 +70,7 @@ class Theme:
         tabs = []
         tabs.append(self.radio_tab)
         tabs.append(self.bluetooth_tab)
-
-        if self.party_mode_settings.is_party_mode():
-            tabs.append(self.soundboard_tab)
-
+        tabs.append(self.soundboard_tab)
         tabs.append(self.settings_tab)
 
         return tabs

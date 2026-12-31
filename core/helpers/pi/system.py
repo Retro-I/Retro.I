@@ -42,11 +42,33 @@ class PiSystemHelper(BaseSystemHelper):
 
     def stop_app(self):
         self.strip.disable()
-        os.system("sudo systemctl stop retroi")
+        service = (
+            "retroi-web"
+            if os.getenv("RETROI_WEB_MODE") == "1"
+            else "retroi"
+        )
+        subprocess.run(
+            ["sudo", "systemctl", "--no-block", "stop", service],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
 
     def restart_app(self):
         self.strip.disable()
-        os.system("sudo systemctl restart retroi")
+        service = (
+            "retroi-web"
+            if os.getenv("RETROI_WEB_MODE") == "1"
+            else "retroi"
+        )
+        subprocess.run(
+            ["sudo", "systemctl", "--no-block", "restart", service],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
 
     def change_revision(self, revision: str):
         self._update_process = subprocess.Popen(
