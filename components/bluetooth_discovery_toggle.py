@@ -1,7 +1,11 @@
+import logging
+
 import flet as ft
 
 from core.factories.helper_factories import create_bluetooth_helper
 from helper.responsive import responsive_width
+
+logger = logging.getLogger(__name__)
 
 
 class BluetoothDiscoveryToggle(ft.FilledButton):
@@ -29,7 +33,18 @@ class BluetoothDiscoveryToggle(ft.FilledButton):
         self.on_click = lambda e: self.toggle_bluetooth_discovery()
 
     def enable_discovery(self):
-        self.bluetooth_helper.bluetooth_discovery_on()
+        try:
+            self.bluetooth_helper.bluetooth_discovery_on()
+        except Exception:
+            logger.exception("Bluetooth-Pairing-Modus konnte nicht starten")
+            self.txt_discovery_status.value = "Pairing nicht verfügbar"
+            self.ico_discovery_status.name = ft.Icons.BLUETOOTH_DISABLED
+            self.style.bgcolor = ft.Colors.RED
+            self.txt_discovery_status.update()
+            self.ico_discovery_status.update()
+            self.update()
+            return
+
         self.txt_discovery_status.value = "Bluetooth sichtbar"
         self.ico_discovery_status.name = ft.Icons.BLUETOOTH
         self.style.bgcolor = ft.Colors.GREEN

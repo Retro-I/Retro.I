@@ -23,3 +23,4 @@ jsonschema==4.26.0
 jsonschema-default==1.8.1
 qrcode==8.2
 flet-contrib==2024.12.3
+dbus-next==0.2.3
