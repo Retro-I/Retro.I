@@ -27,7 +27,6 @@ class PiAudioEffectsHelper(BaseAudioEffectsHelper):
     def stop(self):
         command = ["pkill", "-f", "easyeffects"]
         subprocess.run(command, stdout=subprocess.DEVNULL)
-        self.load_start_effects()
 
     def get_config(self):
         with open(self.EFFECTS_PATH) as file:
@@ -42,7 +41,7 @@ class PiAudioEffectsHelper(BaseAudioEffectsHelper):
         config = self.get_config()
         return config["output"]["pitch#0"]["semitones"]
 
-    def update_bass(self, step):
+    def update_bass(self, step, reload_effects=True):
         config = self.get_config()
 
         for slider in self.bass_settings.get_slider():
@@ -61,9 +60,10 @@ class PiAudioEffectsHelper(BaseAudioEffectsHelper):
                     props["gain"] = gain
 
         self.write_config(config)
-        self.load_effects()
+        if reload_effects:
+            self.load_effects()
 
-    def update_treble(self, step):
+    def update_treble(self, step, reload_effects=True):
         config = self.get_config()
 
         for slider in self.treble_settings.get_slider():
@@ -82,7 +82,8 @@ class PiAudioEffectsHelper(BaseAudioEffectsHelper):
                     props["gain"] = gain
 
         self.write_config(config)
-        self.load_effects()
+        if reload_effects:
+            self.load_effects()
 
     def write_config(self, config):
         with open(self.EFFECTS_PATH, "w") as file:
@@ -90,8 +91,8 @@ class PiAudioEffectsHelper(BaseAudioEffectsHelper):
             json.dump(file_data, file, indent=4)
 
     def load_start_effects(self):
-        self.update_bass(0)
-        self.update_treble(0)
+        self.update_bass(0, reload_effects=False)
+        self.update_treble(0, reload_effects=False)
         self.load_effects()
 
     def load_effects(self):
