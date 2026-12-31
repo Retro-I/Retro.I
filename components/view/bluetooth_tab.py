@@ -38,7 +38,7 @@ class BluetoothTab(ft.Column):
             self.stop_bluetooth_update_process,
         )
         self.device_connected = BluetoothDeviceConnected(
-            self.btn_toggle_discovery.disable_discovery, self.show
+            self.on_bluetooth_connected, self.show
         )
 
         self.bluetooth_display_name_dialog = BluetoothDisplayNameDialog(
@@ -111,10 +111,30 @@ class BluetoothTab(ft.Column):
 
     def update_connected_device(self):
         while self.update_device_connection:
-            connected = self.device_connected.update_connected_device()
-            if connected:
-                self.update_device_connection = False
+            try:
+                self.device_connected.update_connected_device()
+            except Exception:
+                logger.exception("Bluetooth-Geräteliste konnte nicht aktualisiert werden")
             time.sleep(1)
+
+    def on_bluetooth_connected(self):
+        self.btn_toggle_discovery.disable_discovery()
+        threading.Thread(
+            target=self.refresh_paired_devices_after_connection,
+            daemon=True,
+        ).start()
+
+    def refresh_paired_devices_after_connection(self):
+        for delay in (1, 2, 3):
+            time.sleep(delay)
+            if not self.visible:
+                continue
+            try:
+                self.device_connected.reload_devices()
+            except Exception:
+                logger.exception(
+                    "Gekoppelte Bluetooth-Geräte konnten nicht aktualisiert werden"
+                )
 
     def start_bluetooth_update_process(self):
         self.update_device_connection = True
