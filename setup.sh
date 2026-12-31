@@ -337,9 +337,7 @@ Environment=XDG_RUNTIME_DIR=/run/user/$user_id
 Environment=PULSE_SERVER=unix:/run/user/$user_id/pulse/native
 Environment=APP_PLATFORM=PI
 Environment=PYTHONUNBUFFERED=1
-Environment=RETROI_WEB_PORT=80
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+Environment=RETROI_WEB_PORT=8550
 ExecStart=/usr/bin/bash $RETROI_DIR/scripts/start_web.sh
 Restart=always
 RestartSec=5

@@ -216,7 +216,7 @@ if WEB_MODE:
         assets_dir="assets",
         view=ft.AppView.WEB_BROWSER,
         host=os.getenv("RETROI_WEB_HOST", "0.0.0.0"),
-        port=int(os.getenv("RETROI_WEB_PORT", "80")),
+        port=int(os.getenv("RETROI_WEB_PORT", "8550")),
     )
 else:
     flet_app(main, assets_dir="assets")

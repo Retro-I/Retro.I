@@ -33,11 +33,11 @@ Hier kann alles nötige und Wissenswerte rund um das Aufsetzen der Software nach
 
 ### Web-App im lokalen Netzwerk
 Die Flet-Oberfläche kann alternativ im Browser gestartet werden. Der Webdienst verwendet
-Flet `0.28.3` und lauscht standardmäßig auf Port `80`. Während `setup.sh` kann zwischen
+Flet `0.28.3` und lauscht standardmäßig auf Port `8550`. Während `setup.sh` kann zwischen
 Desktop- und Web-App gewählt werden. Bei Webauswahl fragt das Setup nach einem lokalen
 Hostnamen (Standard: `retroi`), richtet Avahi/mDNS und den Webdienst ein und deaktiviert
-den Desktopdienst. Danach ist die Oberfläche unter `http://<hostname>.local` erreichbar
-(alternativ über `http://<IP-des-Raspberry-Pi>`). `.local` muss vom Client per mDNS
+den Desktopdienst. Danach ist die Oberfläche unter `http://<hostname>.local:8550` erreichbar
+(alternativ über `http://<IP-des-Raspberry-Pi>:8550`). `.local` muss vom Client per mDNS
 aufgelöst werden.
 
 Der Webzugriff hat bewusst kein Passwort. Jeder im erreichbaren lokalen Netz kann die App
