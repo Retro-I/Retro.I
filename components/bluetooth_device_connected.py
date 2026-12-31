@@ -109,7 +109,9 @@ class BluetoothDeviceConnected:
                 bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST,
                 border_radius=10,
                 padding=ft.padding.Padding(12, 8, 12, 8),
-                on_click=lambda e, selected=device: self.on_device_click(selected),
+                on_click=lambda e, selected=device: self.on_device_click(
+                    selected
+                ),
             )
             controls.append(row)
         self.listview.controls = controls

@@ -14,7 +14,8 @@ class SongInfoRow(ft.Container):
         "Kein Radiosender ausgewählt",
         overflow=ft.TextOverflow.ELLIPSIS,
         weight=ft.FontWeight.BOLD,
-        size=16
+        size=16,
+        expand=True,
     )
     song_info_title = ft.Text(
         "", size=16, overflow=ft.TextOverflow.ELLIPSIS, expand=True

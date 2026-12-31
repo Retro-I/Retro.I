@@ -62,7 +62,9 @@ class Tabs:
             try:
                 self.radio_tab.get_song_info().reset()
             except Exception:
-                logger.exception("Radio-Tab konnte beim Tabwechsel nicht zurückgesetzt werden")
+                logger.exception(
+                    "Radio-Tab konnte beim Tabwechsel nicht zurückgesetzt werden"
+                )
 
             for tab in (
                 self.radio_tab,
@@ -73,7 +75,9 @@ class Tabs:
                 try:
                     tab.hide()
                 except Exception:
-                    logger.exception("Tab konnte beim Wechsel nicht ausgeblendet werden")
+                    logger.exception(
+                        "Tab konnte beim Wechsel nicht ausgeblendet werden"
+                    )
 
             if new_tab_index == 0:
                 self.switch_radio_tab()
@@ -107,7 +111,9 @@ class Tabs:
         try:
             self.player.pause()
         except Exception:
-            logger.exception("Radio konnte beim Wechsel zum Bluetooth-Tab nicht pausiert werden")
+            logger.exception(
+                "Radio konnte beim Wechsel zum Bluetooth-Tab nicht pausiert werden"
+            )
 
         try:
             self.bluetooth_helper.turn_on()
@@ -117,7 +123,9 @@ class Tabs:
         try:
             self.taskbar.update()
         except Exception:
-            logger.exception("Taskbar konnte beim Bluetooth-Wechsel nicht aktualisiert werden")
+            logger.exception(
+                "Taskbar konnte beim Bluetooth-Wechsel nicht aktualisiert werden"
+            )
 
         self.bluetooth_tab.show()
 
@@ -125,7 +133,9 @@ class Tabs:
             self.radio_tab.get_grid().disable_indicator()
             self.radio_tab.get_song_info().reset()
         except Exception:
-            logger.exception("Radioanzeige konnte beim Bluetooth-Wechsel nicht zurückgesetzt werden")
+            logger.exception(
+                "Radioanzeige konnte beim Bluetooth-Wechsel nicht zurückgesetzt werden"
+            )
 
     def switch_soundboard_tab(self):
         self.soundboard_tab.show()

@@ -23,7 +23,9 @@ class AudioEffectsDialog(ft.AlertDialog):
         self.treble_steps = create_treble_settings()
         self.strip_state = create_strip_state()
         self.audio_effects = create_audio_effects_helper()
-        self.is_mobile = os.getenv("RETROI_WEB_MODE") == "1" and is_mobile_width()
+        self.is_mobile = (
+            os.getenv("RETROI_WEB_MODE") == "1" and is_mobile_width()
+        )
 
         self.bass_slider = ft.Slider(
             on_change=lambda e: self.on_bass_change(),
@@ -130,11 +132,13 @@ class AudioEffectsDialog(ft.AlertDialog):
         self.treble_text.update()
         if self.is_mobile:
             self.treble_minus.disabled = (
-                Constants.current_treble_step <= self.treble_steps.get_min_step()
+                Constants.current_treble_step
+                <= self.treble_steps.get_min_step()
             )
             self.treble_minus.update()
             self.treble_plus.disabled = (
-                Constants.current_treble_step >= self.treble_steps.get_max_step()
+                Constants.current_treble_step
+                >= self.treble_steps.get_max_step()
             )
             self.treble_plus.update()
 

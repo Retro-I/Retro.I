@@ -86,7 +86,9 @@ class BluetoothTab(ft.Column):
             self.device_connected.reload_devices()
             self.start_bluetooth_update_process()
         except Exception:
-            logger.exception("Gekoppelte Bluetooth-Geräte konnten nicht geladen werden")
+            logger.exception(
+                "Gekoppelte Bluetooth-Geräte konnten nicht geladen werden"
+            )
 
         try:
             self.bluetooth_display_name.text = (
@@ -94,7 +96,9 @@ class BluetoothTab(ft.Column):
             )
             self.bluetooth_display_name_text.update()
         except Exception:
-            logger.exception("Bluetooth-Anzeigename konnte nicht geladen werden")
+            logger.exception(
+                "Bluetooth-Anzeigename konnte nicht geladen werden"
+            )
             self.bluetooth_display_name.text = "Nicht verfügbar"
             self.bluetooth_display_name_text.update()
 
@@ -114,7 +118,9 @@ class BluetoothTab(ft.Column):
             try:
                 self.device_connected.update_connected_device()
             except Exception:
-                logger.exception("Bluetooth-Geräteliste konnte nicht aktualisiert werden")
+                logger.exception(
+                    "Bluetooth-Geräteliste konnte nicht aktualisiert werden"
+                )
             time.sleep(1)
 
     def on_bluetooth_connected(self):

@@ -91,7 +91,9 @@ class PiAudioHelper(BaseAudioHelper):
         output = self._run_wpctl("get-volume", "@DEFAULT_AUDIO_SINK@")
         match = re.search(r"Volume:\s*(\d+(?:\.\d+)?)", output)
         if match is None:
-            raise RuntimeError(f"wpctl lieferte keinen Lautstärkewert: {output}")
+            raise RuntimeError(
+                f"wpctl lieferte keinen Lautstärkewert: {output}"
+            )
         return min(100, max(0, round(float(match.group(1)) * 100)))
 
     def toggle_mute(self):

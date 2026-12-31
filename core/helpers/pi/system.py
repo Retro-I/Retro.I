@@ -43,9 +43,7 @@ class PiSystemHelper(BaseSystemHelper):
     def stop_app(self):
         self.strip.disable()
         service = (
-            "retroi-web"
-            if os.getenv("RETROI_WEB_MODE") == "1"
-            else "retroi"
+            "retroi-web" if os.getenv("RETROI_WEB_MODE") == "1" else "retroi"
         )
         subprocess.run(
             ["sudo", "systemctl", "--no-block", "stop", service],
@@ -58,9 +56,7 @@ class PiSystemHelper(BaseSystemHelper):
     def restart_app(self):
         self.strip.disable()
         service = (
-            "retroi-web"
-            if os.getenv("RETROI_WEB_MODE") == "1"
-            else "retroi"
+            "retroi-web" if os.getenv("RETROI_WEB_MODE") == "1" else "retroi"
         )
         subprocess.run(
             ["sudo", "systemctl", "--no-block", "restart", service],

@@ -44,7 +44,9 @@ class Info(ft.ListView):
                     ft.TextSpan(self.system_helper.get_curr_date()),
                 ]
             ),
-            self._info_text([ft.TextSpan("CPU-Temperatur: "), self.cpu_temp_text]),
+            self._info_text(
+                [ft.TextSpan("CPU-Temperatur: "), self.cpu_temp_text]
+            ),
             self._info_text(
                 [
                     ft.TextSpan("Downloadrate: "),
@@ -57,7 +59,9 @@ class Info(ft.ListView):
             self._info_text([ft.TextSpan("SSID: "), self.ssid_text]),
             self._info_text([ft.TextSpan("IP-Adresse: "), self.ip_text]),
             self._info_text([ft.TextSpan("Hostname: "), self.hostname_text]),
-            self._info_text([ft.TextSpan("Subnetzmaske: "), self.subnetmask_text]),
+            self._info_text(
+                [ft.TextSpan("Subnetzmaske: "), self.subnetmask_text]
+            ),
             self._info_text([ft.TextSpan("MAC-Adresse: "), self.mac_text]),
             self._info_text([ft.TextSpan("Gateway: "), self.gateway_text]),
             self._info_text([ft.TextSpan("DNS Primär: "), self.dns_pri_text]),
@@ -71,7 +75,9 @@ class Info(ft.ListView):
         self.cpu_temp_text.text = self.system_helper.get_cpu_temp()
         self.cpu_temp_text.update()
 
-        self.download_rate_text.text = round(self.system_helper.get_download_rate(), 2)
+        self.download_rate_text.text = round(
+            self.system_helper.get_download_rate(), 2
+        )
         self.download_rate_text.update()
 
         self.update_ip_config()

@@ -174,9 +174,7 @@ class PiBluetoothHelper(BaseBluetoothHelper):
                 return
 
             @method()
-            def DisplayPasskey(
-                self, device: "o", passkey: "u", entered: "q"
-            ):
+            def DisplayPasskey(self, device: "o", passkey: "u", entered: "q"):
                 return
 
             @method()
@@ -212,9 +210,7 @@ class PiBluetoothHelper(BaseBluetoothHelper):
         finally:
             if self._agent_bus is not None:
                 try:
-                    loop.run_until_complete(
-                        self._unregister_agent(object_path)
-                    )
+                    loop.run_until_complete(self._unregister_agent(object_path))
                 except Exception:
                     pass
             loop.close()

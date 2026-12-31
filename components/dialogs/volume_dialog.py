@@ -28,7 +28,9 @@ class VolumeDialog(ft.AlertDialog):
             expand=True,
         )
         self.volume_text = ft.Text(f"{self.audio_state.get_volume()}%")
-        self.is_mobile = os.getenv("RETROI_WEB_MODE") == "1" and is_mobile_width()
+        self.is_mobile = (
+            os.getenv("RETROI_WEB_MODE") == "1" and is_mobile_width()
+        )
         self.volume_minus = ft.IconButton(
             icon=ft.Icons.REMOVE,
             tooltip="Leiser",
