@@ -17,9 +17,7 @@ class UpdatesRestartDialog(ft.AlertDialog):
             controls=[
                 ft.Row(
                     alignment=ft.MainAxisAlignment.CENTER,
-                    wrap=True,
-                    spacing=16,
-                    run_spacing=16,
+                    spacing=75,
                     controls=[
                         IconBtn(
                             text="System neustarten",
