@@ -11,7 +11,10 @@ constants = Constants()
 
 class SongInfoRow(ft.Container):
     song_info_station = ft.Text(
-        "Kein Radiosender ausgewählt", weight=ft.FontWeight.BOLD, size=16
+        "Kein Radiosender ausgewählt",
+        overflow=ft.TextOverflow.ELLIPSIS,
+        weight=ft.FontWeight.BOLD,
+        size=16
     )
     song_info_title = ft.Text(
         "", size=16, overflow=ft.TextOverflow.ELLIPSIS, expand=True
